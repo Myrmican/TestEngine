@@ -17,7 +17,7 @@ namespace Engine {
 		void update(float dt);
 		void shutdown();
 
-		DataModel* getDataModel() { return m_dataModel.get(); }
+		std::shared_ptr<DataModel> getDataModel() const { return m_dataModel; }
 		Engine::ServiceProvider* getProvider() { return m_sProvider; }
 	private:
 		std::shared_ptr<DataModel> m_dataModel;

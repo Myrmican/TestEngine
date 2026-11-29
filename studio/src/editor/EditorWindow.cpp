@@ -27,13 +27,12 @@ namespace Engine {
         if (editorPage) {
             editorPage->setObjectName("ProjectEditorTopWidget");
             editorPage->setProperty("projectInstance", QVariant::fromValue(static_cast<void*>(project)));
-            project->setParent(editorPage);
         }
 
         window->setProperty("projectInstance", QVariant::fromValue(static_cast<void*>(project)));
         window->setWindowTitle(project->name + " - Test Engine");
 
-        Engine::Ribbon* editorRibbon = new Engine::Ribbon(window);
+        Engine::Ribbon* editorRibbon = new Engine::Ribbon(editorPage);
 
         auto* editorLayout = new QVBoxLayout(editorPage);
         editorLayout->setContentsMargins(0, 0, 0, 0);
@@ -59,7 +58,7 @@ namespace Engine {
 
         window->show();
 
-        auto* frameTimer = new QTimer(window);
+        auto* frameTimer = new QTimer(project);
         frameTimer->setInterval(0);
 
         static QElapsedTimer elapsedTimer;

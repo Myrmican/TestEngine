@@ -4,6 +4,7 @@
 #include <QStackedWidget>
 #include <QTabBar>
 #include <QMenu>
+#include <QToolBar>
 #include <QShortcut>
 #include <project/Project.h>
 #include <ui/TabManager.h>
@@ -116,6 +117,11 @@ namespace TabManager {
             for (auto* oldDock : window->findChildren<QDockWidget*>()) {
                 window->removeDockWidget(oldDock);
                 delete oldDock;
+            }
+
+            for (auto* oldToolBar : window->findChildren<QToolBar*>()) {
+                window->removeToolBar(oldToolBar);
+                delete oldToolBar;
             }
 
 			QFileInfo fileInfo(project->fileInfo.absoluteFilePath());

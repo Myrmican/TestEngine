@@ -110,7 +110,7 @@ namespace SaveProject {
 
 		logger->Info("Saving the current project...");
 
-		Engine::PlaceSerializer::saveToFile(project->getEngine()->getDataModel(), project->projectPath);
+		Engine::PlaceSerializer::saveToFile(project->getEngine()->getDataModel().get(), project->projectPath);
 
 		MainWindow* window = qobject_cast<MainWindow*>(parent->window());
 		window->unsavedChanges = false;

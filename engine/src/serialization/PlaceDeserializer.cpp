@@ -120,7 +120,7 @@ namespace Engine {
 		for (std::string serviceName : Engine::defaultServices) {
 			Engine::InstancePtr serviceInstance = Engine::CreateInstance(serviceName);
 			if (serviceInstance) {
-				serviceInstance->setLockedParent(engine->getDataModel());
+				serviceInstance->setLockedParent(engine->getDataModel().get());
 				engine->getProvider()->create(serviceInstance.get());
 			}
 		}
@@ -178,6 +178,9 @@ namespace Engine {
 					if (sceneNode.type() != pugi::node_element) {
 						continue;
 					}
+
+					const std::string_view nodeId = sceneNode.attribute("id").value();
+					if (nodeId == sceneId) continue;
 
 					processChildren(sceneNode, dataModel);
 					continue;

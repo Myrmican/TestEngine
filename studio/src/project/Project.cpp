@@ -34,7 +34,7 @@ Project::Project(const QFileInfo fileInfo, const QString projectName) {
         engine = std::make_unique<Engine::EngineInstance>();
         engine->init();
 
-        scriptEngine = std::make_unique<Engine::ScriptEngine>(engine->getDataModel());
+        scriptEngine = std::make_unique<Engine::ScriptEngine>(engine->getDataModel().get());
 
         QFile file(fileInfo.absoluteFilePath());
         if (!file.open(QIODevice::ReadOnly)) {
@@ -57,7 +57,7 @@ Project::Project(const QFileInfo fileInfo, const QString projectName) {
             Engine::PlaceDeserializer::loadFromRoblox(
                 std::string_view(rawData.constData(), static_cast<size_t>(rawData.size())),
                 std::string_view(templateRawData.constData(), static_cast<size_t>(templateRawData.size())),
-                engine->getDataModel()
+                engine->getDataModel().get()
             );
             return;
         }
@@ -66,6 +66,10 @@ Project::Project(const QFileInfo fileInfo, const QString projectName) {
     } catch (const std::exception& e) {
         qCritical() << "Failed to initialize EngineInstance:" << e.what();
     }
+}
+
+void Project::setEditorWindow(std::unique_ptr<Engine::EditorWindow> window) {
+    editorWindow = std::move(window);
 }
 
 Project::~Project() = default;
@@ -240,7 +244,9 @@ namespace ProjectManager {
             loadingDialog->setStatus("Building editor...");
             QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
 
-            new Engine::EditorWindow(newProject, workspaceStack->widget(1), window);
+            newProject->setEditorWindow(
+                std::make_unique<Engine::EditorWindow>(newProject, workspaceStack->widget(1), window)
+            );
 
             workspaceStack->setCurrentIndex(1);
             loadingDialog->close();

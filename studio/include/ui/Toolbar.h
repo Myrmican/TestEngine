@@ -1,6 +1,6 @@
 #pragma once
 
-class MainWindow;
+class QWidget;
 class QToolBar;
 
 namespace Engine {
@@ -8,5 +8,5 @@ namespace Engine {
 }
 
 namespace Toolbar {
-	QToolBar* create(MainWindow* window);
+	QToolBar* create(QWidget* parent);
 }

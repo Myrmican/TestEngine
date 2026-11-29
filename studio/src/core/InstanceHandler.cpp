@@ -17,8 +17,8 @@ namespace Engine {
         InstancePtr newInstance = Engine::CreateInstance(className);
         Instance* parentInstance = Engine::GetEngineInstance(parentItem);
 
-        if (!parentInstance && explorer->m_project->getEngine()->getDataModel())
-            parentInstance = explorer->m_project->getEngine()->getDataModel();
+        if (!parentInstance && explorer->m_project->getEngine()->getDataModel().get())
+            parentInstance = explorer->m_project->getEngine()->getDataModel().get();
 
         if (!parentInstance || !newInstance) {
             return {};

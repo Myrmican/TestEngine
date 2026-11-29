@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <memory>
 #include <QString>
 #include <QObject>
 #include <QFile>
@@ -12,6 +13,10 @@
 class MainWindow;
 class Explorer;
 class QStackedWidget;
+
+namespace Engine {
+    class EditorWindow;
+}
 
 class Project : public QObject {
     Q_OBJECT
@@ -35,9 +40,13 @@ public:
     Engine::EngineInstance* getEngine() const { return engine.get(); }
     Engine::ScriptEngine* getScriptEngine() const { return scriptEngine.get(); }
 
+    void setEditorWindow(std::unique_ptr<Engine::EditorWindow> window);
+    Engine::EditorWindow* getEditorWindow() const { return editorWindow.get(); }
+
 private:
     std::unique_ptr<Engine::EngineInstance> engine;
     std::unique_ptr<Engine::ScriptEngine> scriptEngine;
+    std::unique_ptr<Engine::EditorWindow> editorWindow;
 };
 
 namespace ProjectManager {

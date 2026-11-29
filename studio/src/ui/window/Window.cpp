@@ -81,7 +81,11 @@ namespace Window {
         titleLayout->setSpacing(0);
 
         auto* workspaceStack = new QStackedWidget(window);
-        workspaceStack->addWidget(new QWidget(workspaceStack));
+
+        QWidget* homePage = new QWidget(workspaceStack);
+        homePage->setObjectName("HomePage");
+        workspaceStack->addWidget(homePage);
+
         auto* editorPage = new QWidget(workspaceStack);
         workspaceStack->addWidget(editorPage);
 
@@ -186,7 +190,7 @@ namespace Window {
         agent->setHitTestVisible(maxBtn, true);
         agent->setHitTestVisible(closeBtn, true);
 
-		MainMenu::initialize(window, workspaceStack, editorPage);
+		MainMenu::initialize(window, workspaceStack, homePage, editorPage);
 
         if (QFile file(":/style.qss"); file.open(QFile::ReadOnly | QFile::Text)) {
             app.setStyleSheet(QTextStream(&file).readAll());

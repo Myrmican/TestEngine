@@ -379,8 +379,8 @@ QTreeWidgetItem* Explorer::AddItem(QTreeWidgetItem* parentItem, Instance* instan
     Instance* parentInstance = GetEngineInstance(parentItem);
     QString instanceName = QString::fromStdString(std::string(instance->getName()));
 
-    if (!parentInstance && m_project->getEngine()->getDataModel()) {
-        parentInstance = m_project->getEngine()->getDataModel();
+    if (!parentInstance && m_project->getEngine()->getDataModel().get()) {
+        parentInstance = m_project->getEngine()->getDataModel().get();
     }
 
     if (!parentInstance) return nullptr;

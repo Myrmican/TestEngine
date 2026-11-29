@@ -6,6 +6,7 @@
 #include <ui/window/MainWindow.h>
 #include <engine/datamodel/Instance.h>
 #include <engine/serialization/PlaceDeserializer.h>
+#include <QWidget>
 #include <QMenu>
 #include <QFrame>
 #include <QStackedWidget>
@@ -24,7 +25,7 @@
 
 std::vector<std::string> ribbonTabNames = { "Home", "Model", "Avatar", "Test", "Plugins", "Script", "UI" };
 
-void ConnectContextMenu(QWidget* ribbonBar, QTabBar* ribbonTabs, MainWindow* window, QWidget* statsWidget) {
+static void ConnectContextMenu(QWidget* ribbonBar, QTabBar* ribbonTabs, MainWindow* window, QWidget* statsWidget) {
     QObject::connect(ribbonBar, &QWidget::customContextMenuRequested,
         [ribbonBar, ribbonTabs, statsWidget, window](const QPoint& pos) {
             QPoint tabBarPos = ribbonBar->mapFrom(ribbonBar, pos);
@@ -171,7 +172,7 @@ static QComboBox* createSceneSwitcher(QFrame* parent) {
     );
 
     auto* listView = new QListView(switcher);
-    listView->setMouseTracking(true);
+    listView->setMouseTracking(true);   
     listView->setFrameShape(QFrame::NoFrame);
     switcher->setView(listView);
 
@@ -192,8 +193,7 @@ static QComboBox* createSceneSwitcher(QFrame* parent) {
     QWidget* top = parent->window()->findChild<QWidget*>("ProjectEditorTopWidget");
     Project* project = ProjectManager::getProject(top);
 
-    Engine::DataModel* dataModel = project->getEngine()->getDataModel();
-    Engine::InstancePtr dataInstance = static_cast<Engine::InstancePtr>(dataModel);
+    auto dataInstance = std::static_pointer_cast<Engine::Instance>(project->getEngine()->getDataModel());
 
     QObject::connect(switcher, &QComboBox::currentTextChanged, switcher, [=](QString text) {
         if (text == "New scene...") {
@@ -253,7 +253,9 @@ static QComboBox* createSceneSwitcher(QFrame* parent) {
             switcher->setCurrentIndex(newIndex);
         }
         else {
-            Engine::PlaceDeserializer::loadScene(text.toStdString(), project->projectPath, dataInstance);
+            const QByteArray utf8 = text.toUtf8();
+            const std::string sceneName(utf8.constData(), static_cast<size_t>(utf8.size()));
+            Engine::PlaceDeserializer::loadScene(sceneName, project->projectPath, dataInstance);
         }
         });
 
@@ -261,7 +263,7 @@ static QComboBox* createSceneSwitcher(QFrame* parent) {
 }
 
 namespace Engine {
-    Ribbon::Ribbon(MainWindow* parent) : QFrame(parent) {
+    Ribbon::Ribbon(QWidget* parent) : QFrame(parent) {
         setObjectName("RibbonFrame");
         setStyleSheet("QFrame { border-bottom: 1px solid #2A2A2A; background-color: #1E1E1E; }");
         setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
@@ -343,11 +345,13 @@ namespace Engine {
 
         toolbar->addWidget(ribbonStack);
 
-        parent->addToolBar(Qt::TopToolBarArea, ribbonToolbar);
-        parent->addToolBarBreak(Qt::TopToolBarArea);
-        parent->addToolBar(Qt::TopToolBarArea, toolbar);
+        auto* mainWindow = qobject_cast<MainWindow*>(parent->window());
 
-        ConnectContextMenu(this, ribbonTabs, parent, statsWidget);
+        mainWindow->addToolBar(Qt::TopToolBarArea, ribbonToolbar);
+        mainWindow->addToolBarBreak(Qt::TopToolBarArea);
+        mainWindow->addToolBar(Qt::TopToolBarArea, toolbar);
+
+        ConnectContextMenu(this, ribbonTabs, mainWindow, statsWidget);
 
         QObject::connect(ribbonTabs, &QTabBar::currentChanged,
             ribbonStack, &QStackedWidget::setCurrentIndex);

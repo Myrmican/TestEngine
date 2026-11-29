@@ -4,6 +4,7 @@
 
 class MainWindow;
 class QToolBar;
+class QWidget;
 
 namespace Engine {
 	class Ribbon : public QFrame {
@@ -11,6 +12,6 @@ namespace Engine {
 		QToolBar* toolbar;
 		QToolBar* ribbonToolbar;
 
-		Ribbon(MainWindow* parent);
+		Ribbon(QWidget* parent);
 	};
 }

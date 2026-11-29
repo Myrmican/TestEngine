@@ -7,10 +7,11 @@
 #include <QVBoxLayout>
 #include <QToolButton>
 #include <QLabel>
+#include <QWidget>
 
 namespace Toolbar {
-    QToolBar* create(MainWindow* window) {
-        QToolBar* mainToolBar = new QToolBar("Main Toolbar", window);
+    QToolBar* create(QWidget* parent) {
+        QToolBar* mainToolBar = new QToolBar("Main Toolbar", parent);
         mainToolBar->setMinimumHeight(80);
         mainToolBar->setContentsMargins(8, 8, 8, 8);
         mainToolBar->setMovable(false);
@@ -48,7 +49,9 @@ namespace Toolbar {
             "}"
         );
 
-        window->addToolBar(Qt::TopToolBarArea, mainToolBar);
+        if(auto* mainWindow = qobject_cast<QMainWindow*>(parent->window())) {
+            mainWindow->addToolBar(Qt::TopToolBarArea, mainToolBar);
+        }
 
         return mainToolBar;
     }

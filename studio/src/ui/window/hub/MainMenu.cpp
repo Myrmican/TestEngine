@@ -21,10 +21,7 @@
 #include <ui/window/MainWindow.h>
 
 namespace MainMenu {
-    void initialize(MainWindow* window, QStackedWidget* workspaceStack, QWidget* editorPage) {
-        QWidget* homePage = new QWidget();
-        homePage->setObjectName("HomePage");
-
+    void initialize(MainWindow* window, QStackedWidget* workspaceStack, QWidget* homePage, QWidget* editorPage) {
         QHBoxLayout* rootLayout = new QHBoxLayout(homePage);
         rootLayout->setContentsMargins(0, 0, 0, 0);
         rootLayout->setSpacing(0);
@@ -214,7 +211,6 @@ namespace MainMenu {
             }
         )");
 
-        workspaceStack->addWidget(homePage);
         workspaceStack->setCurrentWidget(homePage);
     }
 }
