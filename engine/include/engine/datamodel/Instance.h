@@ -23,9 +23,9 @@ namespace Engine {
 		boost::flyweight<std::string> name;
 
 		std::vector<InstancePtr> children;
-		Instance* parent;
+		Instance* parent = nullptr;
 
-		std::string className;
+		boost::flyweight<std::string> className;
 		std::map<std::string, bool> attributes;
 	protected:
 		Instance(std::string name);
@@ -54,7 +54,7 @@ namespace Engine {
 
 		const std::vector<InstancePtr>& getChildren() const { return children; }
 		std::vector<Instance*> getDescendants();
-		std::vector<Instance*> getDescendants(std::string_view selector);
+		std::vector<Instance*> getDescendants(std::string_view query);
 
 		Instance* findChild(std::string) const;
 		Instance* findChildClass(std::string) const;
@@ -64,12 +64,12 @@ namespace Engine {
 
 		InstancePtr clone();
 
-		std::map<std::string, bool> getAttributes() { return attributes; }
+		const std::map<std::string, bool>& getAttributes() { return attributes; }
 
 		void setAttribute(const std::string& name, bool value);
 		bool getAttribute(const std::string& name);
 
-		std::string_view getClassName() const { return className; }
+		std::string_view getClassName() const { return className.get(); }
 
 		static void BindAPI(WasmRuntime& wasm);
 		static void properties(ClassDescriptor* desc);

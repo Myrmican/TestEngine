@@ -108,7 +108,7 @@ namespace Engine {
 		return result;
 	}
 
-	std::vector<Instance*> Instance::getDescendants(std::string_view selector) {
+	std::vector<Instance*> Instance::getDescendants(std::string_view query) {
 		return getDescendants();
 	}
 
