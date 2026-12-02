@@ -163,7 +163,7 @@ static QComboBox* createSceneSwitcher(QFrame* parent) {
     QComboBox* switcher = new QComboBox(parent);
     switcher->setFixedSize(130, 28);
     switcher->setIconSize(QSize(20, 20));
-    switcher->setFont(QFont("Inter", 10, QFont::Medium));
+    switcher->setFont(QFont("Inter", 8, 600));
     switcher->setToolTip(
         "<b>Current scene</b>"
         "<p style='margin-top: 4px; color: #ffffff;'>"
@@ -171,24 +171,66 @@ static QComboBox* createSceneSwitcher(QFrame* parent) {
         "</p>"
     );
 
-    auto* listView = new QListView(switcher);
-    listView->setMouseTracking(true);   
-    listView->setFrameShape(QFrame::NoFrame);
-    switcher->setView(listView);
-
-    listView->setStyleSheet(
-        "QListView {"
-        "   background-color: rgb(30, 30, 30)"
+    switcher->setStyleSheet(
+        "QComboBox {"
+        "   background-color: rgb(23, 24, 26);"
+        "   color: rgb(228, 231, 236);"
+        "   border: 1px solid rgb(45, 48, 53);"
+        "   border-radius: 6px;"
+        "   padding: 4px 18px 4px 10px;"
+        "}"
+        "QComboBox:hover,"
+        "QComboBox:on {"
+        "   border-color: rgb(65, 70, 78);"
+        "}"
+        "QComboBox::drop-down {"
+        "   subcontrol-origin: padding;"
+        "   subcontrol-position: top right;"
+        "   width: 24px;"
+        "   border: none;"
+        "   background: transparent;"
+        "}"
+        "QComboBox QAbstractItemView {"
+        "   background-color: rgb(23, 24, 26);"
+        "   color: rgb(156, 163, 175);"
+        "   border-radius: 6px;"
+        "   padding: 4px;"
+        "   outline: none;"
+        "   selection-background-color: rgb(37, 39, 43);"
+        "   selection-color: rgb(243, 244, 246);"
+        "}"
+        "QComboBox QAbstractItemView::item {"
+        "   min-height: 24px;"
+        "   padding: 4px 10px;"
+        "}"
+        "QComboBox QAbstractItemView::item:last {"
+        "   border-bottom: none;"
+        "}"
+        "QComboBox QAbstractItemView::item:hover {"
+        "   background-color: rgb(37, 39, 43);"
+        "   color: rgb(243, 244, 246);"
+        "}"
+        "QComboBox QAbstractItemView::item:selected {"
+        "   background-color: rgb(24, 37, 58);"
+        "   color: rgb(243, 244, 246);"
         "}"
     );
 
     applyComboStyle(switcher, true);
 
+    auto* listView = new QListView(switcher);
+    listView->setMouseTracking(true);   
+    listView->setFrameShape(QFrame::NoFrame);
+    listView->setFont(QFont("Inter", 8, 600));
+    switcher->setView(listView);
+
     switcher->addItem("Main");
 
     switcher->insertSeparator(switcher->count());
 
-    switcher->addItem("New scene...");
+    switcher->addItem("New scene");
+
+    switcher->setProperty("previousIndex", switcher->currentIndex());
 
     QWidget* top = parent->window()->findChild<QWidget*>("ProjectEditorTopWidget");
     Project* project = ProjectManager::getProject(top);
@@ -196,11 +238,15 @@ static QComboBox* createSceneSwitcher(QFrame* parent) {
     auto dataInstance = std::static_pointer_cast<Engine::Instance>(project->getEngine()->getDataModel());
 
     QObject::connect(switcher, &QComboBox::currentTextChanged, switcher, [=](QString text) {
-        if (text == "New scene...") {
+        int prevIdx = switcher->property("previousIndex").toInt();
+
+        if (text == "New scene") {
+            switcher->setCurrentIndex(prevIdx);
+
             const int newIndex = switcher->count() - 2;
 
             QDialog dialog(parent);
-            dialog.setWindowTitle("Create Project");
+            dialog.setWindowTitle("Create Scene");
             dialog.setMinimumSize(480, 250);
             dialog.setModal(true);
 
@@ -243,16 +289,15 @@ static QComboBox* createSceneSwitcher(QFrame* parent) {
 
             if (dialog.exec() != QDialog::Accepted || !validateSceneCreation(nameEdit->text())) {
                 QSignalBlocker blocker(switcher);
-                switcher->setCurrentIndex(0);
                 return;
             }
-
-            
 
             switcher->insertItem(newIndex, nameEdit->text());
             switcher->setCurrentIndex(newIndex);
         }
         else {
+            prevIdx = switcher->currentIndex();
+            switcher->setProperty("previousIndex", prevIdx);
             const QByteArray utf8 = text.toUtf8();
             const std::string sceneName(utf8.constData(), static_cast<size_t>(utf8.size()));
             Engine::PlaceDeserializer::loadScene(sceneName, project->projectPath, dataInstance);

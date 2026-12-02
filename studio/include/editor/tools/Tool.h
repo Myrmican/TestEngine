@@ -2,6 +2,7 @@
 
 #include <QWidget>
 #include <QToolButton>
+#include <QButtonGroup>
 #include <string>
 #include <QActionGroup>
 #include <QComboBox>
@@ -13,18 +14,18 @@ namespace Engine {
 		Q_OBJECT
 
 	public:
-		explicit StudioButtonTool(QWidget* parent = nullptr, std::string_view name = "");
+		explicit StudioButtonTool(QWidget* parent = nullptr, std::string_view name = "Tool", std::string_view description = "Tool");
 	};
 
 	class StudioDropdownTool : public QComboBox {
 	public:
-		explicit StudioDropdownTool(QWidget* parent = nullptr, std::string_view name = "");
+		explicit StudioDropdownTool(QWidget* parent = nullptr, std::string_view name = "Tool", std::string_view description = "Tool");
 	};
 
-	class StudioToolGroup : public QActionGroup {
+	class StudioToolGroup : public QButtonGroup {
 		Q_OBJECT
 
 	public:
-		explicit StudioToolGroup(QToolBar* parent = nullptr, std::string_view name = "");
+		explicit StudioToolGroup(QWidget* parent = nullptr, std::string_view name = "");
 	};
 }

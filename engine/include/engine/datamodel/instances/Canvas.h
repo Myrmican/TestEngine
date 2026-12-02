@@ -9,14 +9,7 @@ namespace Engine {
 
 		bool isEnabled() const { return m_enabled; }
 
-		void setEnabled(const bool enabled) {
-			if (m_enabled != enabled) {
-				changing.call("Enabled", enabled);
-				m_enabled = enabled;
-				changed.call("Enabled");
-
-			}
-		}
+		void setEnabled(const bool enabled);
 
 		static void properties(ClassDescriptor* desc);
 

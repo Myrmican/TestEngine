@@ -2,14 +2,17 @@
 
 #include <datamodel/instances/Tool.h>
 #include <datamodel/Instance.h>
+#include <core/Event.h>
 #include <datamodel/instances/Backpack.h>
 
 namespace Engine {
 	class Character : public Creatable {
 	public:
+		Event<> died;
+
 		Character();
 
-		double getHealth() const;
+		double getHealth() const { return m_health; }
 
 		void setHealth(double health);
 

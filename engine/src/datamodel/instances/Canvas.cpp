@@ -7,6 +7,15 @@ namespace Engine {
 
 	}
 
+	void Canvas::setEnabled(const bool enabled) {
+		if (m_enabled != enabled) {
+			changing.call("Enabled", enabled);
+			m_enabled = enabled;
+			changed.call("Enabled");
+
+		}
+	}
+
 	void Canvas::properties(ClassDescriptor* desc) {
 		
 	}

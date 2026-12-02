@@ -5,8 +5,9 @@
 #include <QAbstractItemView>
 #include <QListView>
 #include <QPainter>
+#include <format>
 
-void applyComboStyle(QComboBox* comboBox, bool darkMode) {
+static void applyComboStyle(QComboBox* comboBox, bool darkMode) {
     QPalette palette = comboBox->palette();
 
     QColor background;
@@ -41,7 +42,7 @@ void applyComboStyle(QComboBox* comboBox, bool darkMode) {
 }
 
 namespace Engine {
-    StudioButtonTool::StudioButtonTool(QWidget* parent, std::string_view name) : QToolButton(parent) {
+    StudioButtonTool::StudioButtonTool(QWidget* parent, std::string_view name, std::string_view description) : QToolButton(parent) {
         this->setFixedSize(64, 64);
 
         //this->setIcon(icon);
@@ -54,9 +55,18 @@ namespace Engine {
 
         this->setFocusPolicy(Qt::NoFocus);
         this->setCheckable(true);
+
+		const QString tooltipText = QString::fromStdString(std::format(
+            "<b style='margin-top: 4px; color: #ffffff;'>{}</b>"
+            "<p style='margin-top: 4px; color: #ffffff;'>"
+            "{}"
+            "</p>"
+        , name, description));
+
+        this->setToolTip(tooltipText);
     }
 
-    StudioDropdownTool::StudioDropdownTool(QWidget* parent, std::string_view name) : QComboBox(parent) {
+    StudioDropdownTool::StudioDropdownTool(QWidget* parent, std::string_view name, std::string_view description) : QComboBox(parent) {
         this->setFixedSize(84, 28);
         this->setIconSize(QSize(20, 20));
         this->setFont(QFont("Inter", 10, QFont::Medium));
@@ -73,9 +83,19 @@ namespace Engine {
         );
 
         applyComboStyle(this, true);
+
+        const QString tooltipText = QString::fromStdString(std::format(
+            "<b style='margin-top: 4px; color: #ffffff;'>{}</b>"
+            "<p style='margin-top: 4px; color: #ffffff;'>"
+            "{}"
+            "</p>"
+            , name, description));
+
+        this->setToolTip(tooltipText);
     }
 
-    StudioToolGroup::StudioToolGroup(QToolBar* parent, std::string_view name) : QActionGroup(parent) {
+    StudioToolGroup::StudioToolGroup(QWidget* parent, std::string_view name) : QButtonGroup(parent) {
+        setObjectName(QString::fromStdString(std::string(name)));
 
     }
 }

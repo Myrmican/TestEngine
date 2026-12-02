@@ -7,7 +7,7 @@
 namespace Engine::Tools {
 	class Play : public StudioButtonTool {
 	public:
-		Play(QWidget* parent) : StudioButtonTool(parent, "Play") {
+		Play(QWidget* parent) : StudioButtonTool(parent, "Play", "Test your game in studio") {
 			this->setCheckable(false);
 			
 			connect(this, &QToolButton::clicked, this, [this, parent]() {

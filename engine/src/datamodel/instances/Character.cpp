@@ -10,10 +10,6 @@ namespace Engine {
 
 	}
 
-	double Character::getHealth() const {
-		return m_health;
-	}
-
 	void Character::setHealth(double health) {
 		changing.call("Health", health);
 
