@@ -1,9 +1,7 @@
 #include <windows.h>
 #include <tchar.h>
 #include <memory>
-#include <engine/Engine.h>
-#include <util/System.h>
-#include <chrono>
+#include <client/ClientRunner.h>
 
 #define WINDOW_WIDTH 800
 #define WINDOW_HEIGHT 600
@@ -11,6 +9,8 @@
 static TCHAR szWindowClass[] = _T("DesktopApp");
 static TCHAR szTitle[] = _T("Test platform");
 HINSTANCE hInst;
+
+using namespace Client;
 
 LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
 
@@ -54,14 +54,10 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
     ShowWindow(hWnd, SW_MAXIMIZE);
     UpdateWindow(hWnd);
 
-    auto engine = std::make_unique<Engine::EngineInstance>();
-
-    engine->init();
+    ClientRunner* clientRunner = new ClientRunner();
 
     MSG msg{};
     bool isRunning = true;
-
-    auto lastTime = std::chrono::high_resolution_clock::now();
 
     while (isRunning) {
         //Process all pending Windows OS events
@@ -76,26 +72,21 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
 
         if (!isRunning) break;
 
-        if (IsIconic(hWnd)) {
-            WaitMessage(); //Blocks until a new Windows message arrives
-            lastTime = std::chrono::high_resolution_clock::now(); //Reset delta time to avoid huge dt jumps on resume
-            continue;
+		if (!IsIconic(hWnd)) {
+			clientRunner->tick();
         }
-
-        //Calculate the delta time and update the engine loop
-        auto currentTime = std::chrono::high_resolution_clock::now();
-        std::chrono::duration<float> elapsed = currentTime - lastTime;
-        lastTime = currentTime;
-        float dt = elapsed.count();
-
-        if (dt > 0.25f) dt = 0.25f;
-
-        engine->update(dt);
+        else {
+            WaitMessage();
+            clientRunner->resetClock();
+        }
     }
 
     DeleteObject(hBrush);
 
-    return (int)msg.wParam;
+    clientRunner->shutdown();
+    delete clientRunner;
+
+    return static_cast<int>(msg.wParam);
 }
 
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) {

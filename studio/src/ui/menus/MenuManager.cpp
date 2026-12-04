@@ -25,7 +25,7 @@ namespace Menu {
             "QMenu { border-radius: 6px; }"
             "QMenu::item { border: none; background: transparent; }"
             "QMenu::seperator { background-color: #666666; }"
-            "QMenu::item:selected { border: none; background-color: #1a1a1a; }"
+            "QMenu::item:selected { border: none; border-radius: 6px; background-color: #1a1a1a; }"
         );
 
         return menu;

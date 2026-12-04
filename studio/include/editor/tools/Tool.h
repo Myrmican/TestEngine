@@ -14,12 +14,16 @@ namespace Engine {
 		Q_OBJECT
 
 	public:
-		explicit StudioButtonTool(QWidget* parent = nullptr, std::string_view name = "Tool", std::string_view description = "Tool");
+		std::string name;
+
+		explicit StudioButtonTool(QWidget* parent = nullptr, std::string_view name = "Tool", std::string_view description = "Tool", const QString shortcut = "");
 	};
 
 	class StudioDropdownTool : public QComboBox {
 	public:
-		explicit StudioDropdownTool(QWidget* parent = nullptr, std::string_view name = "Tool", std::string_view description = "Tool");
+		std::string name;
+
+		explicit StudioDropdownTool(QWidget* parent = nullptr, std::string_view name = "Tool", std::string_view description = "Tool", const QString shortcut = "");
 	};
 
 	class StudioToolGroup : public QButtonGroup {

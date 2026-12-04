@@ -5,7 +5,7 @@
 namespace Engine::Tools {
 	class Select : public StudioButtonTool {
 	public:
-		Select(QWidget* parent) : StudioButtonTool(parent, "Select", "Select objects in the world.") {
+		Select(QWidget* parent) : StudioButtonTool(parent, "Select", "Select objects in the world.", "1") {
 
 			connect(this, &QToolButton::toggled, this, [this]() {
 				

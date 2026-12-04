@@ -1,0 +1,22 @@
+#pragma once
+
+#include <chrono>
+#include <memory>
+#include <engine/Engine.h>
+
+namespace Client {
+	class ClientRunner {
+	public:
+		ClientRunner();
+		~ClientRunner();
+
+		void tick();
+		void resetClock();
+
+		void shutdown();
+
+	private:
+		std::unique_ptr<Engine::EngineInstance> m_engine;
+		std::chrono::time_point<std::chrono::high_resolution_clock> lastTime = std::chrono::high_resolution_clock::now();
+	};
+}

@@ -1,6 +1,13 @@
-add_executable(ClientWindows WIN32
-    src/main.cpp
-    "include/util/System.h")
+file(GLOB_RECURSE WINDOWS_SOURCES
+    CONFIGURE_DEPENDS
+    "src/*.cpp"
+    "src/*.h"
+    "include/*.h"
+    "src/*.qss"
+    "src/*.qrc"
+)
+
+add_executable(ClientWindows WIN32 ${WINDOWS_SOURCES})
 
 target_include_directories(ClientWindows PRIVATE
     ${CMAKE_SOURCE_DIR}/engine/include
@@ -10,4 +17,5 @@ target_include_directories(ClientWindows PRIVATE
 
 target_link_libraries(ClientWindows PRIVATE
     EngineCore
+    ClientCore
 )

@@ -5,7 +5,9 @@
 #include <QAbstractItemView>
 #include <QListView>
 #include <QPainter>
+#include <ui/menus/MenuManager.h>
 #include <format>
+#include <variant>
 
 static void applyComboStyle(QComboBox* comboBox, bool darkMode) {
     QPalette palette = comboBox->palette();
@@ -41,40 +43,68 @@ static void applyComboStyle(QComboBox* comboBox, bool darkMode) {
     }
 }
 
+static void ConnectContextMenu(const auto& tool) {
+    tool->setContextMenuPolicy(Qt::CustomContextMenu);
+
+	QObject::connect(tool, &QWidget::customContextMenuRequested, tool, [tool](const QPoint& pos) {
+		QMenu* contextMenu = Menu::create(tool);
+		QAction* groupAction = contextMenu->addAction("Group");
+        QAction* removeAction = contextMenu->addAction("Remove");
+
+        QAction* selectedAction = contextMenu->exec(tool->mapToGlobal(pos));
+        if (selectedAction == nullptr) return;
+
+		if (selectedAction == groupAction) {
+			
+		}
+		else if (selectedAction == removeAction) {
+			tool->deleteLater();
+		}
+		});
+}
+
 namespace Engine {
-    StudioButtonTool::StudioButtonTool(QWidget* parent, std::string_view name, std::string_view description) : QToolButton(parent) {
-        this->setFixedSize(64, 64);
+    StudioButtonTool::StudioButtonTool(QWidget* parent, std::string_view name, std::string_view description, const QString shortcut)
+        : QToolButton(parent), name(std::string(name)) {
+        setFixedSize(64, 64);
 
         //this->setIcon(icon);
-        this->setIconSize(QSize(18, 18));
+        setIconSize(QSize(18, 18));
 
-        this->setFont(QFont("Inter", 10, 500));
+        setFont(QFont("Inter", 10, 500));
 
-        this->setText(QString::fromStdString(std::string(name)));
-        this->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+        setText(QString::fromStdString(std::string(name)));
+        setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
 
-        this->setFocusPolicy(Qt::NoFocus);
-        this->setCheckable(true);
+        setFocusPolicy(Qt::NoFocus);
+        setCheckable(true);
 
 		const QString tooltipText = QString::fromStdString(std::format(
-            "<b style='margin-top: 4px; color: #ffffff;'>{}</b>"
-            "<p style='margin-top: 4px; color: #ffffff;'>"
-            "{}"
-            "</p>"
-        , name, description));
+            "<table width='100%' cellspacing='0' cellpadding='0' style='color: #ffffff;'>"
+            "  <tr>"
+            "    <td align='left' style='padding-top: 0px;'><b>{}</b></td>"
+            "    <td align='right' style='padding-top: 0px; padding-left: 12px; color: #ffffff;'>{}</td>"
+            "  </tr>"
+            "</table>"
+            "<p style='margin-top: 0px; margin-bottom: 0; color: #ffffff;'>{}</p>",
+        name, shortcut.toStdString(), description));
 
-        this->setToolTip(tooltipText);
+        setToolTip(tooltipText);
+		setShortcut(shortcut);
+
+        ConnectContextMenu(this);
     }
 
-    StudioDropdownTool::StudioDropdownTool(QWidget* parent, std::string_view name, std::string_view description) : QComboBox(parent) {
-        this->setFixedSize(84, 28);
-        this->setIconSize(QSize(20, 20));
-        this->setFont(QFont("Inter", 10, QFont::Medium));
+    StudioDropdownTool::StudioDropdownTool(QWidget* parent, std::string_view name, std::string_view description, const QString shortcut)
+        : QComboBox(parent), name(std::string(name)) {
+        setFixedSize(84, 28);
+        setIconSize(QSize(20, 20));
+        setFont(QFont("Inter", 10, QFont::Medium));
 
         auto* listView = new QListView(this);
         listView->setMouseTracking(true);
         listView->setFrameShape(QFrame::NoFrame);
-        this->setView(listView);
+        setView(listView);
 
         listView->setStyleSheet(
             "QListView {"
@@ -85,13 +115,18 @@ namespace Engine {
         applyComboStyle(this, true);
 
         const QString tooltipText = QString::fromStdString(std::format(
-            "<b style='margin-top: 4px; color: #ffffff;'>{}</b>"
-            "<p style='margin-top: 4px; color: #ffffff;'>"
-            "{}"
-            "</p>"
-            , name, description));
+            "<table width='100%' cellspacing='0' cellpadding='0' style='color: #ffffff;'>"
+            "  <tr>"
+            "    <td align='left' style='padding-top: 0px;'><b>{}</b></td>"
+            "    <td align='right' style='padding-top: 0px; padding-left: 12px; color: #ffffff;'>{}</td>"
+            "  </tr>"
+            "</table>"
+            "<p style='margin-top: 0px; margin-bottom: 0; color: #ffffff;'>{}</p>",
+            name, shortcut.toStdString(), description));
 
-        this->setToolTip(tooltipText);
+        setToolTip(tooltipText);
+
+        ConnectContextMenu(this);
     }
 
     StudioToolGroup::StudioToolGroup(QWidget* parent, std::string_view name) : QButtonGroup(parent) {

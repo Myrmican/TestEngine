@@ -165,7 +165,7 @@ static QComboBox* createSceneSwitcher(QFrame* parent) {
     switcher->setIconSize(QSize(20, 20));
     switcher->setFont(QFont("Inter", 8, 600));
     switcher->setToolTip(
-        "<b>Current scene</b>"
+        "<b style='margin-top: 4px; color: #ffffff;'>Current scene</b>"
         "<p style='margin-top: 4px; color: #ffffff;'>"
         "Change the current scene in the editor."
         "</p>"
