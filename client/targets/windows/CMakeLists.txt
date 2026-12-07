@@ -18,4 +18,5 @@ target_include_directories(ClientWindows PRIVATE
 target_link_libraries(ClientWindows PRIVATE
     EngineCore
     ClientCore
+    dwmapi
 )

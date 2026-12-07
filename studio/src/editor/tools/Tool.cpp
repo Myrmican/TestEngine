@@ -73,7 +73,10 @@ namespace Engine {
 
         setFont(QFont("Inter", 10, 500));
 
-        setText(QString::fromStdString(std::string(name)));
+        QString fullText = QString::fromUtf8(name.data(), name.size());
+        QString elided = fontMetrics().elidedText(fullText, Qt::ElideRight, width() - 8);
+        setText(elided);
+
         setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
 
         setFocusPolicy(Qt::NoFocus);

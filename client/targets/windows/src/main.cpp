@@ -1,18 +1,25 @@
+#pragma comment(lib, "dwmapi.lib")
+
 #include <windows.h>
 #include <tchar.h>
 #include <memory>
+#include <dwmapi.h>
 #include <client/ClientRunner.h>
 
 #define WINDOW_WIDTH 800
 #define WINDOW_HEIGHT 600
 
 static TCHAR szWindowClass[] = _T("DesktopApp");
-static TCHAR szTitle[] = _T("Test platform");
+static TCHAR szTitle[] = _T("Test Client");
 HINSTANCE hInst;
 
 using namespace Client;
 
 LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
+
+#ifndef DWMWA_USE_IMMERSIVE_DARK_MODE
+#define DWMWA_USE_IMMERSIVE_DARK_MODE 20
+#endif
 
 int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LPSTR lpCmdLine, _In_ int nCmdShow) {
     HBRUSH hBrush = CreateSolidBrush(RGB(30, 30, 30));
@@ -41,10 +48,13 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
     //Create client window
     HWND hWnd = CreateWindowEx(
         0, szWindowClass, szTitle,
-        WS_POPUP | WS_VISIBLE,
+        WS_OVERLAPPEDWINDOW,
         CW_USEDEFAULT, CW_USEDEFAULT, WINDOW_WIDTH, WINDOW_HEIGHT,
         NULL, NULL, hInstance, NULL
     );
+
+    BOOL value = TRUE;
+    ::DwmSetWindowAttribute(hWnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &value, sizeof(value));
 
     if (!hWnd) {
         DeleteObject(hBrush);

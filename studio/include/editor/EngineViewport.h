@@ -24,6 +24,8 @@ public:
 
     QPaintEngine* paintEngine() const override { return nullptr; }
 
+	Engine::Renderer* getRenderer() const { return m_renderer.get(); }
+
 protected:
     void showEvent(QShowEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;

@@ -11,6 +11,7 @@ class MainWindow : public QMainWindow {
 
 public:
     bool unsavedChanges = false;
+	Project* m_project = nullptr;
 
     explicit MainWindow(QWidget* parent = nullptr)
         : QMainWindow(parent)
@@ -55,9 +56,8 @@ private:
     bool saveChanges(MainWindow* window)
     {
         QWidget* top = window->findChild<QWidget*>("ProjectEditorTopWidget");
-        Project* currentProject = ProjectManager::getProject(top);
 
-        if (!SaveProject::initSave(currentProject, top)) {
+        if (!SaveProject::initSave(m_project, top)) {
             return false;
         }
 

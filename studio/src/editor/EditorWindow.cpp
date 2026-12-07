@@ -52,6 +52,7 @@ namespace Engine {
         );*/
 
         EngineViewport* placeView = new EngineViewport(editorPage, project);
+        m_viewport = placeView;
 
         EngineEditor::DockManager windowDocks(window, project);
         const int projectTabIndex = documentTabs->addTab(placeView, project->name);

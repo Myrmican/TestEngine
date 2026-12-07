@@ -1,6 +1,7 @@
 #include <editor/tools/Tool.h>
 #include <editor/tools/ToolManager.h>
 #include <editor/tools/PlayTool.h>
+#include <editor/tools/ToggleWireframe.h>
 #include <editor/tools/transform/SelectTool.h>
 #include <editor/tools/transform/MoveTool.h>
 #include <editor/tools/transform/ScaleTool.h>
@@ -44,9 +45,15 @@ namespace ToolManager {
 			addSeparator(layout);
 
             layout->addWidget(new Engine::Tools::Play(pageWidget));
+            layout->addWidget(new Engine::Tools::Wireframe(pageWidget));
 
             layout->addStretch();
-        }
+		} else if (tabName == "View") {
+			QHBoxLayout* layout = new QHBoxLayout(pageWidget);
+			layout->setContentsMargins(4, 2, 4, 2);
+			layout->setSpacing(4);
+			layout->addStretch();
+		}
 
         return pageWidget;
     }
