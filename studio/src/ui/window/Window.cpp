@@ -147,10 +147,11 @@ namespace Window {
 
         QObject::connect(minBtn, &QPushButton::clicked, window, &QMainWindow::showMinimized);
         QObject::connect(maxBtn, &QPushButton::clicked, [window, maxBtn]() {
-            if (window->isMaximized()) {
+            if (window->isFullScreen()) {
+                window->showMaximized();
+            } else if (window->isMaximized()) {
                 window->showNormal();
-            }
-            else {
+            } else {
                 window->showMaximized();
             }
             });
@@ -170,9 +171,12 @@ namespace Window {
         auto* fullscreenShortcut = new QShortcut(QKeySequence::FullScreen, window);
         QObject::connect(fullscreenShortcut, &QShortcut::activated, window, [window]() {
             if (window->isFullScreen()) {
-                window->showNormal();
-            }
-            else {
+                if (window->isMaximized()) {
+                    window->showMaximized();
+                } else {
+                    window->showNormal();
+                }
+            } else {
                 window->showFullScreen();
             }
             });

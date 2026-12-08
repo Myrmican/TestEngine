@@ -11,6 +11,7 @@
 #include <QDateTime>
 #include <QMessageBox>
 #include <util/Time.h>
+#include <QInputDialog>
 #include <ui/window/hub/ProjectList.h>
 #include <ui/window/hub/pages/Projects.h>
 #include <ui/menus/MenuManager.h>
@@ -104,13 +105,13 @@ namespace MainMenu {
         nameLayout->setContentsMargins(0, 0, 0, 0);
         nameLayout->setSpacing(2);
 
-        QLabel* nameLbl = new QLabel(name);
-        nameLbl->setObjectName("RowTitle");
+        QLabel* nameLabel = new QLabel(name);
+        nameLabel->setObjectName("RowTitle");
 
-        QLabel* pathLbl = new QLabel(path);
-        pathLbl->setObjectName("RowSubtitle");
-        nameLayout->addWidget(nameLbl);
-        nameLayout->addWidget(pathLbl);
+        QLabel* pathLabel = new QLabel(path);
+        pathLabel->setObjectName("RowSubtitle");
+        nameLayout->addWidget(nameLabel);
+        nameLayout->addWidget(pathLabel);
 
         QWidget* nameWidget = new QWidget();
         nameWidget->setLayout(nameLayout);
@@ -149,10 +150,11 @@ namespace MainMenu {
         optionsButton->setFixedWidth(30);
         rowLayout->addWidget(optionsButton);
 
-        QObject::connect(optionsButton, &QPushButton::clicked, [name, optionsButton, row, path]() {
+        QObject::connect(optionsButton, &QPushButton::clicked, [=]() {
             QMenu* moreMenu = Menu::create(optionsButton);
 
             QAction* favoriteAction = moreMenu->addAction("Favorite");
+            QAction* renameAction = moreMenu->addAction("Rename");
             QAction* deleteAction = moreMenu->addAction("Delete");
 
             moreMenu->adjustSize();
@@ -163,8 +165,21 @@ namespace MainMenu {
             QAction* selectedAction = moreMenu->exec(topRightAligned);
             if (selectedAction == favoriteAction) {
 
-            }
-            else if (selectedAction == deleteAction) {
+            } else if (selectedAction == renameAction) {
+                bool ok;
+                QString newName = QInputDialog::getText(
+                    row->window(),
+                    "Rename Project",
+                    "Project Name:",
+                    QLineEdit::Normal,
+                    "",
+                    &ok
+                );
+
+                if (ok && !newName.isEmpty()) {
+					nameLabel->setText(newName);
+                }
+            } else if (selectedAction == deleteAction) {
                 QMessageBox::StandardButton reply;
                 reply = QMessageBox::question(row, "Delete Project", "Are you sure you want to delete " + name + "?");
 
@@ -174,11 +189,12 @@ namespace MainMenu {
                     }
 
                     delete row;
-                }
-                else {
+                } else {
                     delete moreMenu;
                 }
             }
+
+            moreMenu->deleteLater();
             });
 
         return row;

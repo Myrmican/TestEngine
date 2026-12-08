@@ -25,8 +25,6 @@
 #include <boost/algorithm/string.hpp>
 #include <memory>
 
-const QString defaultTemplatePath = QDir(QCoreApplication::applicationDirPath()).filePath("content/Place1.tep");
-
 Project::Project(const QFileInfo fileInfo, const QString projectName) {
     name = projectName.isEmpty() ? fileInfo.baseName() : projectName;
 
@@ -42,7 +40,7 @@ Project::Project(const QFileInfo fileInfo, const QString projectName) {
             return;
         }
 
-        QFile templateFile(defaultTemplatePath);
+        QFile templateFile(QDir(QCoreApplication::applicationDirPath()).filePath("content/Place1.tep"));
         if (!templateFile.open(QIODevice::ReadOnly)) {
             std::cout << "Failed to open default template" << std::endl;
             return;
@@ -180,9 +178,11 @@ namespace ProjectManager {
             return nullptr;
         }
 
+		const QString defaultTemplatePath = QDir(QCoreApplication::applicationDirPath()).filePath("content/Place1.tep");
+
         QFile srcFile(defaultTemplatePath);
         if (!srcFile.exists()) {
-            QMessageBox::critical(&dialog, "Error", "Template not found at: " + defaultTemplatePath);
+            QMessageBox::critical(&dialog, "Error", "Template not found.");
             return nullptr;
         }
         if (!QFile::copy(defaultTemplatePath, destFilePath)) {
