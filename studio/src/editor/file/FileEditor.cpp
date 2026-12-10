@@ -1,17 +1,15 @@
-#include <Qsci/qsciapis.h>
 #include <QWidget>
 #include <QFont>
 #include <QColor>
-#include <Qsci/qsciglobal.h>
 #include <editor/file/FileEditor.h>
 
 namespace Engine {
-	FileEditor::FileEditor(QWidget* parent) : QsciScintilla(parent) {
+	FileEditor::FileEditor(QWidget* parent) {
 
 		QColor darkBg("#2b2b2b");
 		QColor defaultFg("#D4D4D4");
 
-		this->setAutoIndent(true);
+		/*this->setAutoIndent(true);
 		this->setIndentationGuides(true);
 		this->setUtf8(true);
 		this->setIndentationsUseTabs(true);
@@ -48,6 +46,6 @@ namespace Engine {
 		this->setCallTipsPosition(QsciScintilla::CallTipsBelowText);
 
 		this->setBraceMatching(QsciScintilla::SloppyBraceMatch);
-		this->setAutoCompletionCaseSensitivity(false);
+		this->setAutoCompletionCaseSensitivity(false);*/
 	}
 }

@@ -1,15 +1,14 @@
 #include <QWidget>
 #include <QFont>
 #include <QColor>
-#include <Qsci/qsciglobal.h>
 #include <editor/file/Intellisense.h>
 #include <editor/file/CodeEditor.h>
 #include <editor/file/lexers/AssemblyScript.h>
 
 namespace Engine {
-    CodeEditor::CodeEditor(QWidget* parent) : QsciScintilla(parent) {
+    CodeEditor::CodeEditor(QWidget* parent) {
 
-        auto* lexer = new EngineEditorLexers::AssemblyScript(this);
+        /*auto* lexer = new EngineEditorLexers::AssemblyScript(this);
         this->setLexer(lexer);
 
         this->setAutoIndent(true);
@@ -69,6 +68,6 @@ namespace Engine {
             "   background-color: #04395E;"
             "   color: #FFFFFF;"
             "}"
-        );
+        );*/
     }
 }

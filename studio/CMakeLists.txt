@@ -9,12 +9,11 @@ file(GLOB_RECURSE STUDIO_SOURCES
 
 add_executable(TestEngine ${STUDIO_SOURCES})
 
-target_compile_features(TestEngine PUBLIC cxx_std_20)
+target_compile_features(TestEngine PUBLIC cxx_std_23)
 
 target_compile_definitions(TestEngine PRIVATE
     -DUNICODE
     -D_UNICODE
-    -DQSCINTILLA_DLL
     LANGUAGES_YML_PATH="${CMAKE_BINARY_DIR}/assets/util/ProgrammingLanguages.yml"
 )
 
@@ -27,9 +26,6 @@ target_include_directories(TestEngine PRIVATE
     "${CMAKE_SOURCE_DIR}/external/SDL/include"
     "${CMAKE_SOURCE_DIR}/external/json/include"
     "${CMAKE_SOURCE_DIR}/external/velopack_libc_1.2.0/include"
-    "${qscintilla_SOURCE_DIR}/src"
-    "${qscintilla_SOURCE_DIR}/scintilla/include"
-    "${qscintilla_SOURCE_DIR}/scintilla/src"
     "${wasmtime_SOURCE_DIR}/include"
 )
 
@@ -45,7 +41,6 @@ target_link_libraries(TestEngine PRIVATE
     Qt6::Network
     Qt6::PrintSupport
     QWindowKit::Widgets
-    ${QSCI_TARGET_NAME}
     yaml-cpp::yaml-cpp
     tree-sitter
 )
@@ -73,10 +68,6 @@ if(WIN32)
 
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "$<TARGET_FILE:QWindowKit::Widgets>"
-            "$<TARGET_FILE_DIR:TestEngine>"
-
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "$<TARGET_FILE:${QSCI_TARGET_NAME}>"
             "$<TARGET_FILE_DIR:TestEngine>"
             
         COMMAND ${CMAKE_COMMAND} -E copy_if_different

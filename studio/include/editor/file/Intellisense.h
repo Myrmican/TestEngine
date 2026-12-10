@@ -1,10 +1,8 @@
 #pragma once
 
-#include <Qsci/qsciapis.h>
 #include <QString>
 #include <QStringList>
 #include <QRegularExpression>
-#include <Qsci/qscilexer.h>
 
 namespace Engine {
 
@@ -13,10 +11,9 @@ namespace Engine {
     class Intellisense {
         inline static const QRegularExpression paramRegex = QRegularExpression(R"(\(.*\)\s*$)");
     public:
-        Intellisense(CodeEditor* editor, QsciLexer* lexer);
+        Intellisense(CodeEditor* editor);
 
     private:
         QStringList intellisenseEntries;
-        QsciAPIs* api = nullptr;
     };
 }

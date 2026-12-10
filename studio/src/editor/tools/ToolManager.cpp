@@ -2,6 +2,7 @@
 #include <editor/tools/ToolManager.h>
 #include <editor/tools/PlayTool.h>
 #include <editor/tools/ToggleWireframe.h>
+#include <editor/tools/Static.h>
 #include <editor/tools/transform/SelectTool.h>
 #include <editor/tools/transform/MoveTool.h>
 #include <editor/tools/transform/ScaleTool.h>
@@ -46,6 +47,7 @@ namespace ToolManager {
 
             layout->addWidget(new Engine::Tools::Play(pageWidget));
             layout->addWidget(new Engine::Tools::Wireframe(pageWidget));
+            layout->addWidget(new Engine::Tools::Static(pageWidget));
 
             layout->addStretch();
 		} else if (tabName == "View") {

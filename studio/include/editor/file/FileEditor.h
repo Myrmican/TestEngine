@@ -1,11 +1,8 @@
-#include <Qsci/qsciscintilla.h>
 
 namespace Engine {
-    class FileEditor : public QsciScintilla {
-        Q_OBJECT
+    class FileEditor {
 
     public:
-        QsciLexer* lexer = nullptr;
 
         explicit FileEditor(QWidget* parent = nullptr);
     };

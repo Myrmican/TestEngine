@@ -53,13 +53,6 @@ FetchContent_Declare(
 )
 
 FetchContent_Declare(
-    qscintilla
-    GIT_REPOSITORY      https://github.com/farleyrunkel/QScintilla.git
-    GIT_TAG             main
-    SOURCE_SUBDIR  _no_cmake_here
-)
-
-FetchContent_Declare(
     yaml-cpp
     GIT_REPOSITORY https://github.com/jbeder/yaml-cpp.git
     GIT_TAG        0.8.0
@@ -86,7 +79,7 @@ find_program(SHADERCROSS_EXE shadercross
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets OpenGLWidgets PrintSupport Network)
 
-FetchContent_MakeAvailable(qscintilla qwindowkit yaml-cpp wasmtime)
+FetchContent_MakeAvailable(qwindowkit yaml-cpp wasmtime)
 
 add_subdirectory(
     "${CMAKE_SOURCE_DIR}/external/SDL"
@@ -97,36 +90,6 @@ add_subdirectory(
 if(EXISTS "${CMAKE_SOURCE_DIR}/external/spirv-cross")
     add_subdirectory(external/spirv-cross)
 endif()
-
-file(GLOB QSCI_SRC CONFIGURE_DEPENDS
-    "${qscintilla_SOURCE_DIR}/src/*.cpp"
-    "${qscintilla_SOURCE_DIR}/scintilla/src/*.cpp"
-    "${qscintilla_SOURCE_DIR}/scintilla/lexers/*.cpp"
-    "${qscintilla_SOURCE_DIR}/scintilla/lexlib/*.cpp")
-
-file(GLOB QSCI_HDR CONFIGURE_DEPENDS
-    "${qscintilla_SOURCE_DIR}/src/*.h"
-    "${qscintilla_SOURCE_DIR}/src/Qsci/*.h")
-
-add_library(qscintilla2_qt6 SHARED ${QSCI_SRC} ${QSCI_HDR})
-
-set_target_properties(qscintilla2_qt6 PROPERTIES
-    AUTOMOC ON
-    DEBUG_POSTFIX "d")
-
-target_compile_definitions(qscintilla2_qt6
-    PRIVATE SCINTILLA_QT SCI_LEXER INCLUDE_DEPRECATED_FEATURES QSCINTILLA_MAKE_DLL)
-
-target_include_directories(qscintilla2_qt6
-    PUBLIC  "${qscintilla_SOURCE_DIR}/src"
-    PRIVATE "${qscintilla_SOURCE_DIR}/scintilla/include"
-            "${qscintilla_SOURCE_DIR}/scintilla/lexlib"
-            "${qscintilla_SOURCE_DIR}/scintilla/src")
-
-target_link_libraries(qscintilla2_qt6
-    PUBLIC Qt6::Widgets Qt6::PrintSupport)
-
-set(QSCI_TARGET_NAME qscintilla2_qt6)
 
 configure_file(
     "${CMAKE_CURRENT_SOURCE_DIR}/assets/util/ProgrammingLanguages.yml"

@@ -18,7 +18,7 @@ namespace Engine {
 			}
 
 			//FileEditor* fileEditor = new FileEditor(documentTabs);
-			CodeEditor* fileEditor = new CodeEditor(documentTabs);
+			/*CodeEditor* fileEditor = new CodeEditor(documentTabs);
 			fileEditor->setProperty("targetInstance", QVariant::fromValue(file));
 
 			QString instanceName = QString::fromStdString(std::string(file->getName()));
@@ -36,7 +36,7 @@ namespace Engine {
 				std::string contentStr(view);
 
 				file->setContent(contentStr);
-				});
+				});*/
 
 			/*QObject::connect(file, &Instance::nameChanged, fileEditor, [documentTabs, fileEditor](const std::string& newName) {
 				int idx = documentTabs->indexOf(fileEditor);

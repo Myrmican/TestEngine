@@ -9,6 +9,8 @@
 #include <QMouseEvent>
 #include <QHeaderView>
 #include <string>
+#include <algorithm>
+#include <vector>
 #include <project/Project.h>
 #include <editor/file/CodeEditor.h>
 #include <util/Languages.h>
@@ -238,22 +240,20 @@ namespace {
         Project* project = self->m_project;
         Selection* selectionService = project->getEngine()->getProvider()->getService<Selection>();
 
-        QObject::connect(self->treeWidget, &QTreeWidget::currentItemChanged, self->treeWidget, [self, selectionService](QTreeWidgetItem* current, QTreeWidgetItem* previous) {
+        QObject::connect(self->treeWidget, &QTreeWidget::itemSelectionChanged, self->treeWidget, [self, selectionService]() {
             if (!selectionService) return;
 
-            if (previous) {
-                Instance* previousInstance = Engine::GetEngineInstance(previous);
-                if (previousInstance) {
-                    selectionService->deselect(previousInstance);
+            const auto selectedItems = self->treeWidget->selectedItems();
+            std::vector<Engine::Instance*> newSelection;
+            newSelection.reserve(selectedItems.size());
+
+            for (QTreeWidgetItem* item : selectedItems) {
+                if (Engine::Instance* instance = Engine::GetEngineInstance(item)) {
+                    newSelection.push_back(instance);
                 }
             }
 
-            if (!current) return;
-
-            Instance* instance = Engine::GetEngineInstance(current);
-            if (instance) {
-                selectionService->select(instance);
-            }
+            selectionService->set(std::move(newSelection));
             });
     }
 }

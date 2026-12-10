@@ -158,13 +158,20 @@ Properties::Properties(MainWindow* window, Project* project)
 
     Engine::Selection* selectionService = project->getEngine()->getProvider()->getService<Engine::Selection>();
     if (selectionService) {
-        selectionService->selectionChanged.connect([this](Engine::Instance* instance) {
-            if (instance == nullptr) {
+        selectionService->selectionChanged.connect([this, selectionService]() {
+            std::vector<Engine::Instance*> selectedInstances = selectionService->get();
+
+            if (selectedInstances.empty() || selectedInstances.front() == nullptr) {
                 treeWidget->clear();
                 return;
             }
 
-            this->InspectInstance(instance);
+			for (Engine::Instance* instance : selectedInstances) {
+				if (instance) {
+					this->InspectInstance(instance);
+					break;
+				}
+			}
             });
     }
 }

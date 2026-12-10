@@ -1,15 +1,11 @@
-#include <Qsci/qscilexercustom.h>
-#include <Qsci/qsciscintilla.h>
-#include <Qsci/qscilexerjavascript.h>
 #include <QColor>
 #include <QFont>
 
 namespace EngineEditorLexers {
-    class AssemblyScript : public QsciLexerJavaScript {
-        Q_OBJECT
+    class AssemblyScript {
     public:
-        AssemblyScript(QObject* parent = nullptr) : QsciLexerJavaScript(parent) {
-            QFont font("Consolas", 10);
+        AssemblyScript(QObject* parent = nullptr) {
+            /*QFont font("Consolas", 10);
             setDefaultFont(font);
 
             QColor darkBg("#2b2b2b");
@@ -28,12 +24,12 @@ namespace EngineEditorLexers {
             setColor(QColor("#B5CEA8"), Number);
             setColor(QColor("#CE9178"), DoubleQuotedString);
             setColor(QColor("#CE9178"), SingleQuotedString);
-            setColor(QColor("#B4B4B4"), Operator);
+            setColor(QColor("#B4B4B4"), Operator);*/
 
 
         }
 
-        const char* language() const override {
+        /*const char* language() const override {
             return "AssemblyScript";
         }
 
@@ -54,6 +50,6 @@ namespace EngineEditorLexers {
             return "inline; noinline; alwaysInLine; external(module: string, name: string); external(name: string);"
                 "export; unmanaged; packed; operator(op: string); operator.binary(op: string); operator.prefix(op: string); operator.postfix(op: string);"
                 "lazy; final; global; pin; unsafe";
-        }
+        }*/
     };
 }
