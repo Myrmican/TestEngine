@@ -169,11 +169,58 @@ Properties::Properties(MainWindow* window, Project* project)
 			for (Engine::Instance* instance : selectedInstances) {
 				if (instance) {
 					this->InspectInstance(instance);
+
+					instance->changed.connect([this, instance](std::string property) {
+						this->InspectInstance(instance);
+						});
+
 					break;
 				}
 			}
             });
     }
+}
+
+Properties::~Properties() {
+
+}
+
+static QWidget* displayPropertyValue(QTreeWidgetItem* propertyItem, const Engine::Globals::Variant& propertyValue, bool readOnly) {
+    return std::visit([&](auto&& value) -> QWidget* {
+        using T = std::decay_t<decltype(value)>;
+
+        if constexpr (Engine::CheckType::StringLike<T>) {
+            auto* edit = new QLineEdit();
+            edit->setText(QString::fromStdString(std::string(value)));
+            edit->setDisabled(readOnly);
+            edit->setReadOnly(readOnly);
+            edit->setObjectName("PropertyValueEdit");
+
+            return edit;
+        } else if constexpr (std::is_same_v<T, bool>) {
+            auto* check = new QCheckBox();
+            check->setChecked(value);
+            check->setDisabled(readOnly);
+
+            return check;
+        } else if constexpr (std::is_same_v<T, int>) {
+            auto* spin = new QSpinBox();
+            spin->setRange(INT_MIN, INT_MAX);
+            spin->setValue(value);
+            spin->setEnabled(!readOnly);
+
+            return spin;
+        } else if constexpr (std::is_same_v<T, double>) {
+            auto* spin = new QDoubleSpinBox();
+            spin->setRange(0, 1e12);
+            spin->setValue(value);
+            spin->setEnabled(!readOnly);
+
+            return spin;
+        }
+
+        return nullptr;
+        }, propertyValue);
 }
 
 QTreeWidgetItem* Properties::GetOrCreateCategory(const std::string& categoryName) {
@@ -213,40 +260,9 @@ void Properties::AddProperty(Engine::Instance* instance, const Engine::Property*
     bool readOnly = property->readOnly || instance->internalLocked && property->m_name == "Parent";
 
     setWindowTitle("Properties - " + instance->getClassName());
+	QWidget* propertyWidget = displayPropertyValue(propertyItem, propertyValue, readOnly);
 
-    std::visit([&](auto&& value) {
-        using T = std::decay_t<decltype(value)>;
-
-        if constexpr (Engine::CheckType::StringLike<T>) {
-            auto* edit = new QLineEdit();
-            edit->setText(QString::fromStdString(std::string(value)));
-            edit->setDisabled(readOnly);
-            edit->setReadOnly(readOnly);
-            edit->setObjectName("PropertyValueEdit");
-            treeWidget->setItemWidget(propertyItem, 1, edit);
-        }
-        else if constexpr (std::is_same_v<T, bool>) {
-            auto* check = new QCheckBox();
-            check->setChecked(value);
-            check->setDisabled(readOnly);
-            treeWidget->setItemWidget(propertyItem, 1, check);
-        }
-        else if constexpr (std::is_same_v<T, int>) {
-            auto* spin = new QSpinBox();
-            spin->setRange(INT_MIN, INT_MAX);
-            spin->setValue(value);
-            spin->setMinimum(0);
-            spin->setEnabled(!readOnly);
-            treeWidget->setItemWidget(propertyItem, 1, spin);
-        }
-        else if constexpr (std::is_same_v<T, double>) {
-            auto* spin = new QDoubleSpinBox();
-            spin->setRange(0, 1e12);
-            spin->setValue(value);
-            spin->setEnabled(!readOnly);
-            treeWidget->setItemWidget(propertyItem, 1, spin);
-        }
-        }, propertyValue);
+    treeWidget->setItemWidget(propertyItem, 1, propertyWidget);
 }
 
 void Properties::InspectInstance(Engine::Instance* selectedInstance) {

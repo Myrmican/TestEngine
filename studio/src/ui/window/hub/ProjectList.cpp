@@ -10,6 +10,7 @@
 #include <QAction>
 #include <QDateTime>
 #include <QMessageBox>
+#include <QDir>
 #include <util/Time.h>
 #include <QInputDialog>
 #include <ui/window/hub/ProjectList.h>
@@ -178,23 +179,25 @@ namespace MainMenu {
 
                 if (ok && !newName.isEmpty()) {
 					nameLabel->setText(newName);
+
+					const QString newPath = QDir(path).absolutePath().replace(QFileInfo(path).fileName(), newName) + ".tep";
+
+                    QFile::rename(path, newPath);
+					pathLabel->setText(newPath);
                 }
             } else if (selectedAction == deleteAction) {
                 QMessageBox::StandardButton reply;
                 reply = QMessageBox::question(row, "Delete Project", "Are you sure you want to delete " + name + "?");
-
                 if (reply == QMessageBox::Yes) {
-                    if (!QFile::remove(path)) {
+                    if (!QFile::moveToTrash(path)) {
                         return;
                     }
 
                     delete row;
                 } else {
-                    delete moreMenu;
+                    moreMenu->deleteLater();
                 }
             }
-
-            moreMenu->deleteLater();
             });
 
         return row;

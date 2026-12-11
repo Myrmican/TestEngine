@@ -24,6 +24,7 @@
 #include <ui/window/MainWindow.h>
 #include <boost/algorithm/string.hpp>
 #include <memory>
+#include <iostream>
 
 Project::Project(const QFileInfo fileInfo, const QString projectName) {
     name = projectName.isEmpty() ? fileInfo.baseName() : projectName;

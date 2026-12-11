@@ -7,6 +7,7 @@
 #include <editor/tools/transform/MoveTool.h>
 #include <editor/tools/transform/ScaleTool.h>
 #include <editor/tools/transform/RotateTool.h>
+#include <QMenu>
 #include <QHBoxLayout>
 #include <QWidget>
 
@@ -21,12 +22,12 @@ namespace ToolManager {
     QWidget* createTools(QStackedWidget* parent, std::string tabName) {
         QWidget* pageWidget = new QWidget(parent);
 
-        if (tabName == "Home") {
-            QHBoxLayout* layout = new QHBoxLayout(pageWidget);
-            layout->setContentsMargins(4, 2, 4, 2);
-            layout->setSpacing(4);
+        QHBoxLayout* layout = new QHBoxLayout(pageWidget);
+        layout->setContentsMargins(4, 2, 4, 2);
+        layout->setSpacing(4);
 
-            QButtonGroup* transformTools = new Engine::StudioToolGroup(parent, "Transform");
+        if (tabName == "Home") {
+            Engine::StudioToolGroup* transformTools = new Engine::StudioToolGroup(parent, "Transform");
 
             auto* selectTool = new Engine::Tools::Select(pageWidget);
             auto* moveTool = new Engine::Tools::Move(pageWidget);
@@ -50,10 +51,8 @@ namespace ToolManager {
             layout->addWidget(new Engine::Tools::Static(pageWidget));
 
             layout->addStretch();
-		} else if (tabName == "View") {
-			QHBoxLayout* layout = new QHBoxLayout(pageWidget);
-			layout->setContentsMargins(4, 2, 4, 2);
-			layout->setSpacing(4);
+		} else if (tabName == "Test") {
+            layout->addWidget(new Engine::Tools::Play(pageWidget));
 			layout->addStretch();
 		}
 

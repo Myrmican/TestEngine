@@ -73,6 +73,20 @@ namespace Engine {
 
 		static void BindAPI(WasmRuntime& wasm);
 		static void properties(ClassDescriptor* desc);
+
+	protected:
+		template <typename T>
+		void trySetProperty(const std::string& propertyName, const T& value, T& propertyField) {
+			if (propertyField != value) {
+				if (!changing.call(propertyName, value)) {
+					return;
+				}
+
+				propertyField = value;
+				changed.call(propertyName);
+			}
+		}
+
 	private:
 		bool setParentInternal(Instance* instance, bool ignoreLock);
 

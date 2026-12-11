@@ -3,11 +3,14 @@
 #include <QDockWidget>
 #include <QObject>
 #include <QEvent>
+#include <unordered_map>
+#include <string>
 #include <project/Project.h>
 
 class MainWindow;
-
+class QTreeWidget;
 class QTreeWidgetItem;
+
 namespace Engine {
     class Instance;
     class Property;
@@ -21,10 +24,15 @@ public:
     QTreeWidget* treeWidget;
 
     Properties(MainWindow* window, Project* project);
+    ~Properties() override;
+
     void AddProperty(Engine::Instance* instance, const Engine::Property* property);
     QTreeWidgetItem* GetOrCreateCategory(const std::string& categoryName);
     void InspectInstance(Engine::Instance* selectedInstance);
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
+
+private:
+	std::unordered_map<std::string, QTreeWidgetItem*> m_propertyItems;
 };

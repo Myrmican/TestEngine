@@ -11,6 +11,8 @@ namespace Engine::Tools {
 	class Static : public StudioButtonTool {
 	public:
 		Static(QWidget* parent) : StudioButtonTool(parent, "Static", "Toggle if the selected instances are static") {
+			setEnabled(false);
+
 			Project* project = ProjectManager::getProject(parent);
 
 			Engine::Selection* selectionService = project->getEngine()->getProvider()->getService<Engine::Selection>();
@@ -35,6 +37,7 @@ namespace Engine::Tools {
 				std::vector<Engine::Instance*> selectedInstances = selectionService->get();
 				if (selectedInstances.empty() || selectedInstances.front() == nullptr) {
 					setChecked(false);
+					setEnabled(false);
 					return;
 				}
 
@@ -42,7 +45,15 @@ namespace Engine::Tools {
 				for (Engine::Instance* instance : selectedInstances) {
 					if (instance) {
 						BasePart* basePart = dynamic_cast<BasePart*>(instance);
-						if (basePart == nullptr || !basePart->isStatic()) {
+						if (basePart == nullptr) {
+							setEnabled(false);
+							allStatic = false;
+							continue;
+						} 
+
+						setEnabled(true);
+
+						if (!basePart->isStatic()) {
 							allStatic = false;
 							break;
 						}

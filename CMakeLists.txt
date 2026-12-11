@@ -41,14 +41,14 @@ set(BUILD_LEXERS ON CACHE BOOL "" FORCE)
 
 if (MSVC)
     # Enable PDB generation for Debug and Release builds
-    add_compile_options(/Zi)
+    add_compile_options(/ZI)
     add_link_options(/DEBUG /OPT:REF /OPT:ICF)
 endif()
 
 FetchContent_Declare(
     qwindowkit
     GIT_REPOSITORY https://github.com/stdware/qwindowkit.git
-    GIT_TAG        main
+    GIT_TAG        d42932484e5666f22dbf6dffcd72b69ccf0c02b0
     GIT_SUBMODULES_RECURSE TRUE
 )
 
@@ -80,6 +80,13 @@ find_program(SHADERCROSS_EXE shadercross
 find_package(Qt6 REQUIRED COMPONENTS Widgets OpenGLWidgets PrintSupport Network)
 
 FetchContent_MakeAvailable(qwindowkit yaml-cpp wasmtime)
+if(MSVC)
+    foreach(tgt IN ITEMS QWKCore QWKWidgets)
+        if(TARGET ${tgt})
+            target_compile_options(${tgt} PRIVATE /WX-)
+        endif()
+    endforeach()
+endif()
 
 add_subdirectory(
     "${CMAKE_SOURCE_DIR}/external/SDL"

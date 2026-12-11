@@ -43,7 +43,7 @@ static void applyComboStyle(QComboBox* comboBox, bool darkMode) {
     }
 }
 
-static void ConnectContextMenu(const auto& tool) {
+static void ConnectToolContextMenu(const auto& tool) {
     tool->setContextMenuPolicy(Qt::CustomContextMenu);
 
 	QObject::connect(tool, &QWidget::customContextMenuRequested, tool, [tool](const QPoint& pos) {
@@ -61,6 +61,27 @@ static void ConnectContextMenu(const auto& tool) {
 			tool->deleteLater();
 		}
 		});
+}
+
+static void ConnectGroupContextMenu(QWidget* groupWidget) {
+    groupWidget->setContextMenuPolicy(Qt::CustomContextMenu);
+
+    QObject::connect(groupWidget, &QWidget::customContextMenuRequested,
+        [groupWidget](const QPoint& pos) {
+            QMenu* contextMenu = Menu::create(groupWidget);
+            QAction* groupAction = contextMenu->addAction("Add tool");
+            QAction* removeAction = contextMenu->addAction("Remove tool");
+
+            QAction* selectedAction = contextMenu->exec(groupWidget->mapToGlobal(pos));
+            if (selectedAction == nullptr) return;
+
+            if (selectedAction == groupAction) {
+
+            }
+            else if (selectedAction == removeAction) {
+                groupWidget->deleteLater();
+            }
+        });
 }
 
 namespace Engine {
@@ -95,7 +116,7 @@ namespace Engine {
         setToolTip(tooltipText);
 		setShortcut(shortcut);
 
-        ConnectContextMenu(this);
+        ConnectToolContextMenu(this);
     }
 
     StudioDropdownTool::StudioDropdownTool(QWidget* parent, std::string_view name, std::string_view description, const QString shortcut)
@@ -129,11 +150,14 @@ namespace Engine {
 
         setToolTip(tooltipText);
 
-        ConnectContextMenu(this);
+        ConnectToolContextMenu(this);
     }
 
     StudioToolGroup::StudioToolGroup(QWidget* parent, std::string_view name) : QButtonGroup(parent) {
         setObjectName(QString::fromStdString(std::string(name)));
+        
+		QWidget* groupWidget = new QWidget(parent);
 
+		ConnectGroupContextMenu(groupWidget);
     }
 }

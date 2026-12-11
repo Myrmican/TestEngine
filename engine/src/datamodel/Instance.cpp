@@ -25,9 +25,7 @@ namespace Engine {
 	void Instance::setName(std::string_view value) {
 		if (name == value) return;
 
-		changing.call("Name", value);
-
-		if (changing.isCancelled()) {
+		if (!changing.call("Name", value)) {
 			return;
 		}
 

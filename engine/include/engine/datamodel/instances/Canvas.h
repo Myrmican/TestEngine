@@ -1,15 +1,11 @@
 #pragma once
 
-#include <datamodel/instances/OverlayBase.h>
+#include <datamodel/instances/CanvasBase.h>
 
 namespace Engine {
-	class Canvas : public OverlayBase {
+	class Canvas : public CanvasBase {
 	public:
 		Canvas(std::string_view name = "Canvas");
-
-		bool isEnabled() const { return m_enabled; }
-
-		void setEnabled(const bool enabled);
 
 		static void properties(ClassDescriptor* desc);
 
