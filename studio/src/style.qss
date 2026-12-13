@@ -1,6 +1,15 @@
 QMainWindow {
-    background-color: #1E1E1E;
+    background-color: #101218;
     border: none;
+}
+
+QScrollArea, QDialog {
+    background-color: #1e222b;
+}
+
+QDialog QLineEdit {
+    background-color: #14161c;
+    border-color: #2d323f;
 }
 
 QToolBar {
@@ -11,7 +20,7 @@ QToolBar {
 }
 
 QWidget#TitleBarPanel {
-    background-color: #161616;
+    background-color: #101218;
     font-size: 13px;
     color: #9ca3af;
 }

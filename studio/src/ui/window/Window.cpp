@@ -10,10 +10,12 @@
 #include <QPushButton>
 #include <QStackedWidget>
 #include <QWidgetAction>
+#include <QComboBox>
 #include <QUrl>
 #include <QVBoxLayout>
 #include <QShortcut>
 #include <QWKWidgets/widgetwindowagent.h>
+#include <editor/Scene.h>
 #include <ui/window/MainWindow.h>
 #include <ui/window/hub/MainMenu.h>
 #include <ui/menus/FileMenu.h>
@@ -74,11 +76,23 @@ namespace Window {
         auto* titleBarPanel = new QWidget(window);
         titleBarPanel->setObjectName("TitleBarPanel");
         titleBarPanel->setFixedHeight(30);
-        titleBarPanel->contentsMargins().setLeft(30);
 
-        auto* titleLayout = new QHBoxLayout(titleBarPanel);
-        titleLayout->setContentsMargins(30, 0, 0, 0);
+        auto* titleLayout = new QGridLayout(titleBarPanel);
+        titleLayout->setContentsMargins(0, 0, 0, 0);
         titleLayout->setSpacing(0);
+        titleLayout->setColumnStretch(0, 1);
+        titleLayout->setColumnStretch(1, 0);
+        titleLayout->setColumnStretch(2, 1);
+
+        auto* leftLayout = new QHBoxLayout();
+        leftLayout->setContentsMargins(30, 0, 0, 0);
+        leftLayout->setSpacing(0);
+        titleLayout->addLayout(leftLayout, 0, 0, Qt::AlignLeft | Qt::AlignVCenter);
+
+        auto* rightLayout = new QHBoxLayout();
+        rightLayout->setContentsMargins(0, 0, 0, 0);
+        rightLayout->setSpacing(0);
+        titleLayout->addLayout(rightLayout, 0, 2, Qt::AlignRight | Qt::AlignVCenter);
 
         auto* workspaceStack = new QStackedWidget(window);
 
@@ -90,7 +104,7 @@ namespace Window {
         workspaceStack->addWidget(editorPage);
 
         auto* leftMenuToolBars = new QStackedWidget(titleBarPanel);
-        titleLayout->addWidget(leftMenuToolBars, 0, Qt::AlignVCenter);
+        leftLayout->addWidget(leftMenuToolBars, 0, Qt::AlignVCenter);
 
         auto createSubMenuBar = [&](auto setupFunc) {
             auto* menuBar = new QMenuBar(leftMenuToolBars);
@@ -104,14 +118,16 @@ namespace Window {
         createSubMenuBar(createLeftDropdownsMain);
         createSubMenuBar(createLeftDropdownsEditor);
 
-        titleLayout->addStretch();
+        QComboBox* sceneSwitcher = Engine::createSceneSwitcher(titleBarPanel);
+        titleLayout->addWidget(sceneSwitcher, 0, 1, Qt::AlignCenter);
+        sceneSwitcher->setVisible(false);
 
         QObject::connect(workspaceStack, &QStackedWidget::currentChanged, leftMenuToolBars, &QStackedWidget::setCurrentIndex);
 
         auto* rightMenuBar = new QMenuBar(titleBarPanel);
         rightMenuBar->setObjectName("TitleMenuBar");
-        rightMenuBar->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred);
-        
+        rightMenuBar->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Preferred);
+
         QMenu* softwareStatus = new SoftwareStatus(rightMenuBar);
 
         rightMenuBar->addMenu(QIcon(":/assets/icons/bell.png"), "");
@@ -123,8 +139,7 @@ namespace Window {
 
         rightMenuBar->addMenu(userProfileMenu);
 
-        titleLayout->addWidget(rightMenuBar, 0, Qt::AlignVCenter);
-        titleLayout->addSpacing(20);
+        rightLayout->addWidget(rightMenuBar, 0, Qt::AlignVCenter);
 
         QFont sysIconFont("Segoe Fluent Icons", 10, QFont::Thin);
         auto createSysBtn = [&](const QString& text, const QString& objName, QWK::WindowAgentBase::SystemButton type) {
@@ -132,7 +147,7 @@ namespace Window {
             btn->setObjectName(objName);
             btn->setFont(sysIconFont);
             btn->setFixedSize(43, 30);
-            titleLayout->addWidget(btn);
+            rightLayout->addWidget(btn, 0, Qt::AlignVCenter);
             agent->setSystemButton(type, btn);
             return btn;
             };
@@ -140,10 +155,6 @@ namespace Window {
         auto* minBtn = createSysBtn("\uE921", "minButton", QWK::WindowAgentBase::Minimize);
         auto* maxBtn = createSysBtn("\uE923", "maxButton", QWK::WindowAgentBase::Maximize);
         auto* closeBtn = createSysBtn("\uE8BB", "closeButton", QWK::WindowAgentBase::Close);
-
-        agent->setSystemButton(QWK::WindowAgentBase::Minimize, minBtn);
-        agent->setSystemButton(QWK::WindowAgentBase::Maximize, maxBtn);
-        agent->setSystemButton(QWK::WindowAgentBase::Close, closeBtn);
 
         QObject::connect(minBtn, &QPushButton::clicked, window, &QMainWindow::showMinimized);
         QObject::connect(maxBtn, &QPushButton::clicked, [window, maxBtn]() {
@@ -161,8 +172,7 @@ namespace Window {
             QObject::connect(nativeWindow, &QWindow::windowStateChanged, maxBtn, [maxBtn](Qt::WindowState state) {
                 if (state & Qt::WindowMaximized) {
                     maxBtn->setText("\uE923");
-                }
-                else {
+                } else {
                     maxBtn->setText("\uE922");
                 }
                 });
@@ -182,7 +192,6 @@ namespace Window {
             });
 
         leftMenuToolBars->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Preferred);
-        rightMenuBar->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Preferred);
 
         window->setMenuWidget(titleBarPanel);
         window->setCentralWidget(workspaceStack);
@@ -193,8 +202,9 @@ namespace Window {
         agent->setHitTestVisible(minBtn, true);
         agent->setHitTestVisible(maxBtn, true);
         agent->setHitTestVisible(closeBtn, true);
+        agent->setHitTestVisible(sceneSwitcher, true);
 
-		MainMenu::initialize(window, workspaceStack, homePage, editorPage);
+        MainMenu::initialize(window, workspaceStack, homePage, editorPage);
 
         if (QFile file(":/style.qss"); file.open(QFile::ReadOnly | QFile::Text)) {
             app.setStyleSheet(QTextStream(&file).readAll());

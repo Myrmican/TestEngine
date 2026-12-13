@@ -15,6 +15,7 @@ namespace MainMenu {
 	QWidget* initializeProjectsPage(QStackedWidget* contentStack, QStackedWidget* workspaceStack) {
         QWidget* projectsContentContainer = new QWidget();
         projectsContentContainer->setObjectName("ProjectsContentContainer");
+        projectsContentContainer->setAttribute(Qt::WA_StyledBackground, true);
 
         QVBoxLayout* projectsContentLayout = new QVBoxLayout(projectsContentContainer);
         projectsContentLayout->setContentsMargins(32, 24, 32, 40);

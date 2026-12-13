@@ -15,20 +15,20 @@
 #include <ui/window/MainWindow.h>
 
 Output::Output(MainWindow* window, Project* project)
-    : QDockWidget("Output", window) {
+    : EditorDock("Output", window) {
 
     setWindowFlags(Qt::SubWindow);
     setObjectName("OutputDock");
 
     QWidget* dockContainer = new QWidget(this);
     QVBoxLayout* mainLayout = new QVBoxLayout(dockContainer);
-    mainLayout->setContentsMargins(4, 4, 4, 4);
-    mainLayout->setSpacing(4);
+    mainLayout->setContentsMargins(0, 0, 0, 0);
+    mainLayout->setSpacing(0);
 
     QWidget* toolbarStrip = new QWidget(dockContainer);
     QHBoxLayout* toolbarLayout = new QHBoxLayout(toolbarStrip);
     toolbarLayout->setContentsMargins(0, 0, 0, 0);
-    toolbarLayout->setSpacing(6);
+    toolbarLayout->setSpacing(0);
 
     QComboBox* msgFilterCombo = new QComboBox(toolbarStrip);
     msgFilterCombo->addItems({ "All Messages", "Errors", "Warnings" });
@@ -70,11 +70,11 @@ Output::Output(MainWindow* window, Project* project)
     logOutput->setPalette(palette);
 
 	toolbarStrip->setStyleSheet(
-		"QWidget { border-bottom: 1px solid #000000; }"
+		"QWidget { background-color: #1b1e26; border-bottom: 1px solid #000000; }"
 	);
 
     setStyleSheet(
-        "QTextEdit { outline: 0; border-radius: 0px; background-color: #1E1E1E; }"
+        "QTextEdit { outline: 0; border-radius: 0px; background-color: #1b1e26; }"
     );
 
     textEdit = logOutput;

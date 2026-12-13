@@ -1,5 +1,4 @@
 #include <QTreeWidget>
-#include <QDockWidget>
 #include <QLineEdit>
 #include <QVBoxLayout>
 #include <QTimer>
@@ -33,7 +32,7 @@ namespace {
 }
 
 Assets::Assets(MainWindow* window, Project* project)
-    : QDockWidget("Assets", window) {
+    : EditorDock("Assets", window) {
 
     setWindowFlags(Qt::SubWindow);
     setObjectName("AssetsDock");

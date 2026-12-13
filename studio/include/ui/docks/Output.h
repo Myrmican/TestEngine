@@ -1,13 +1,13 @@
 #pragma once
 
-#include <QDockWidget>
 #include <QObject>
 #include <QEvent>
 #include <QTextEdit>
 #include <ui/window/MainWindow.h>
+#include <ui/docks/EditorDock.h>
 #include <project/Project.h>
 
-class Output : public QDockWidget {
+class Output : public EditorDock {
     Q_OBJECT
 
 public:

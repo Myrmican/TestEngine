@@ -1,12 +1,12 @@
 #pragma once
 
-#include <QDockWidget>
 #include <QObject>
+#include <ui/docks/EditorDock.h>
 #include <project/Project.h>
 
 class MainWindow;
 
-class Assets : public QDockWidget {
+class Assets : public EditorDock {
     Q_OBJECT
 
 public:

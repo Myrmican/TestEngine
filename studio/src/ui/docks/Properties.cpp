@@ -50,10 +50,7 @@ namespace {
 }
 
 Properties::Properties(MainWindow* window, Project* project)
-    : QDockWidget("Properties", window), m_project(project) {
-
-    setWindowFlags(Qt::SubWindow);
-    setObjectName("PropertiesDock");
+    : EditorDock("Properties", window), m_project(project) {
 
     auto* containerWidget = new QWidget(this);
     auto* layout = new QVBoxLayout(containerWidget);
@@ -71,7 +68,7 @@ Properties::Properties(MainWindow* window, Project* project)
         "    padding-right: 4px;"
         "    border: 0px;"
         "    border-radius: 3px;"
-        "    background-color: #0A0A0A;"
+        "    background-color: #14161c;"
         "    color: #f2f2f2;"
         "}"
     );
@@ -86,7 +83,7 @@ Properties::Properties(MainWindow* window, Project* project)
     propertiesTree->setUniformRowHeights(true);
     propertiesTree->setStyleSheet(
         "QTreeWidget {"
-        "    background-color: #1A1A1A;"
+        "    background-color: transparent;"
         "    outline: none;"
         "    border: none;"
         "    show-decoration-selected: 0;"
@@ -97,10 +94,10 @@ Properties::Properties(MainWindow* window, Project* project)
         "    border-right: 1px solid #222222;"
         "    height: 22px;"
         "}"
-        "QTreeWidget::item:hover,"
+        //"QTreeWidget::item:hover,"
         "QTreeWidget::item:selected,"
-        "QTreeWidget::item:selected:hover,"
-        "QTreeWidget::branch:hover,"
+        //"QTreeWidget::item:selected:hover,"
+        //"QTreeWidget::branch:hover,"
         "QTreeWidget::branch:selected {"
         "    background-color: #161616;"
         "}"
@@ -228,7 +225,7 @@ QTreeWidgetItem* Properties::GetOrCreateCategory(const std::string& categoryName
 
     QList<QTreeWidgetItem*> items = this->treeWidget->findItems(
         qname,
-        Qt::MatchExactly | Qt::MatchExactly,
+        Qt::MatchExactly,
         0
     );
 

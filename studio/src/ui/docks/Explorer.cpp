@@ -1,5 +1,4 @@
 #include <QTreeWidget>
-#include <QDockWidget>
 #include <QLineEdit>
 #include <QVBoxLayout>
 #include <QTimer>
@@ -282,10 +281,7 @@ namespace Engine {
 }
 
 Explorer::Explorer(MainWindow* window, Project* project)
-    : QDockWidget("Explorer", window), m_project(project) {
-
-    setWindowFlags(Qt::SubWindow);
-    setObjectName("ExplorerDock");
+    : EditorDock("Explorer", window), m_project(project) {
 
     auto* containerWidget = new QWidget(this);
     auto* layout = new QVBoxLayout(containerWidget);
@@ -303,7 +299,7 @@ Explorer::Explorer(MainWindow* window, Project* project)
         "    padding-right: 4px;"
         "    border: 0px;"
         "    border-radius: 3px;"
-        "    background-color: #0A0A0A;"
+        "    background-color: #14161c;"
         "    color: #f2f2f2;"
         "}"
     );
@@ -317,7 +313,7 @@ Explorer::Explorer(MainWindow* window, Project* project)
 	explorerTree->setDropIndicatorShown(true);
     explorerTree->setStyleSheet(
         "QTreeView {"
-        "    background-color: #1A1A1A;"
+        "    background-color: transparent;"
         "    outline: 0;"
         "    border-radius: 0px;"
         "    show-decoration-selected: 1;"
@@ -329,10 +325,10 @@ Explorer::Explorer(MainWindow* window, Project* project)
         "    margin: 0px;"
         "}"
         "QTreeView::item:hover, QTreeView::branch:hover {"
-        "    background-color: #2a2a2a;"
+        "    background-color: rgba(63, 63, 70, 0.4);"
         "}"
         "QTreeView::item:selected, QTreeView::branch:selected {"
-        "    background-color: #383838;"
+        "    background-color: #2c3345;"
         "}"
         "QTreeView::branch:has-children:!has-siblings:closed,"
         "QTreeView::branch:closed:has-children:has-siblings {"

@@ -17,7 +17,7 @@ public:
         setModal(true);
 
         setStyleSheet(
-            "QDialog { background-color: #1e1e1e; }"
+            //"QDialog { background-color: #1e1e1e; }"
             "QLabel { color: #f2f2f2; }"
         );
 

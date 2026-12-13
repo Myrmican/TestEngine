@@ -31,7 +31,7 @@ namespace MainMenu {
         sidebar->setFixedWidth(220);
 
         QVBoxLayout* sidebarLayout = new QVBoxLayout(sidebar);
-        sidebarLayout->setContentsMargins(12, 16, 12, 16);
+        sidebarLayout->setContentsMargins(12, 16, 16, 16);
         sidebarLayout->setObjectName("SidebarLayout");
         sidebarLayout->setSpacing(6);
 
@@ -55,7 +55,7 @@ namespace MainMenu {
             }
             });
         sidebarLayout->addWidget(newProjectButton);
-        sidebarLayout->addSpacing(12);
+        sidebarLayout->addSpacing(8);
 
         rootLayout->addWidget(sidebar);
 
@@ -86,16 +86,23 @@ namespace MainMenu {
 
 		QWidget* projectsContentContainer = MainMenu::initializeProjectsPage(contentStack, workspaceStack);
 
-        scrollArea->setWidget(projectsContentContainer);
+        scrollArea->setWidget(contentStack);
         rootLayout->addWidget(scrollArea);
 
         homePage->setStyleSheet(R"(
-            #HomePage, #ContentContainer, #MainScroll {
-                background-color: #191B1D;
+            #HomePage, #MainScroll, #MainScroll > QWidget > QWidget {
+                background-color: #101218;
                 font-family: "Segoe UI", sans-serif;
             }
+            QWidget#ProjectsContentContainer {
+                background-color: #1e222b;
+                border-radius: 8px;
+                margin: 8px;
+            }
             #Sidebar {
-                background-color: transparent;
+                background-color: #1e222b;
+                border-radius: 8px;
+                margin: 8px;
             }
             #SidebarLayout {
                 background-color: #1a1a1a;
@@ -141,7 +148,7 @@ namespace MainMenu {
                 background-color: #2D2F31;
             }
             #SearchInput {
-                background-color: #232527;
+                background-color: #14161c;
                 color: #FFFFFF;
                 font-size: 13px;
                 padding: 6px 12px;
@@ -173,7 +180,7 @@ namespace MainMenu {
                 border-bottom: 1px solid #222426;
             }
             #ProjectRow:hover {
-                background-color: #202224;
+                background-color: rgba(63, 63, 70, 0.4);
             }
             #RowTitle {
                 color: #f2f2f2;

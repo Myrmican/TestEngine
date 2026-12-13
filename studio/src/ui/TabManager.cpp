@@ -15,9 +15,7 @@
 
 namespace TabManager {
 	FileTabs::FileTabs(QWidget* parent) : QTabWidget(parent) {
-        QSize size = sizeHint();
-        size.setHeight(45);
-        setBaseSize(size);
+        tabBar()->setFixedHeight(50);
         setTabsClosable(true);
         setMovable(true);
         setObjectName("DocumentTabs");
@@ -28,13 +26,13 @@ namespace TabManager {
             "    border: none;"
             "}"
             "QTabBar {"
-            "    background: transparent;"
+            "    background-color: #1b1e26;"
             "    qproperty-drawBase: 0;"
             "}"
             "QTabBar::tab {"
             "    background-color: #1e1e1e;"
             "    color: #f2f2f2;"
-            "    padding: 8px 12px;"
+            "    padding: 4px 12px;"
             "    font-size: 12px;"
             "    border: none;"
             "    border-right: 1px solid #666666;"

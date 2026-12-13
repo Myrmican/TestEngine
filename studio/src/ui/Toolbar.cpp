@@ -2,6 +2,7 @@
 #include <editor/tools/ToolManager.h>
 #include <ui/ribbon/Ribbon.h>
 #include <ui/window/MainWindow.h>
+#include <ui/menus/MenuManager.h>
 #include <QToolBar>
 #include <QActionGroup>
 #include <QVBoxLayout>
@@ -12,25 +13,26 @@
 namespace Toolbar {
     QToolBar* create(QWidget* parent) {
         QToolBar* mainToolBar = new QToolBar("Main Toolbar", parent);
-        mainToolBar->setMinimumHeight(80);
-        mainToolBar->setContentsMargins(8, 8, 8, 8);
+        mainToolBar->setMinimumHeight(50);
+        mainToolBar->setContentsMargins(8, 8, 8, 0);
         mainToolBar->setMovable(false);
         mainToolBar->setIconSize(QSize(18, 18));
         mainToolBar->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
         mainToolBar->setContextMenuPolicy(Qt::PreventContextMenu);
-
+        
         mainToolBar->setStyleSheet(
             "QToolBar {"
-            "    border: none;"
-            "    border-bottom: 1px solid #252525;"
+            "   border: none;"
+            "   border-bottom: 1px solid #252525;"
+			"   background-color: #1e222b;"
             "}"
             "QToolBar::separator {"
-            "    background-color: #4a4a4a;"
+            "    background-color: #2d323f;"
             "    width: 1px;"
             "    margin: 6px 6px;"
             "}"
             "QToolButton {"
-            "   color: rgba(156, 163, 175, 1.0);;"
+            "   color: rgba(156, 163, 175, 1.0);"
             "   background: transparent;"
             "   border: 1px solid transparent;"
             "   border-radius: 4px;"
@@ -52,6 +54,43 @@ namespace Toolbar {
         if(auto* mainWindow = qobject_cast<QMainWindow*>(parent->window())) {
             mainWindow->addToolBar(Qt::TopToolBarArea, mainToolBar);
         }
+
+        mainToolBar->setContextMenuPolicy(Qt::CustomContextMenu);
+        QObject::connect(mainToolBar, &QWidget::customContextMenuRequested, mainToolBar,
+            [mainToolBar](const QPoint& pos) {
+                QMenu* contextMenu = Menu::create(mainToolBar);
+                QAction* addTool = contextMenu->addAction("Add tool");
+                QAction* addGroup = contextMenu->addAction("Add group");
+
+                contextMenu->addSeparator();
+
+                QAction* manageTabs = contextMenu->addAction("Manage tabs");
+
+                contextMenu->addSeparator();
+
+                auto titleLabels = mainToolBar->findChildren<QLabel*>("StudioToolGroupTitle");
+                bool areGroupNamesVisible = !titleLabels.isEmpty() && titleLabels.first()->isVisible();
+
+                QAction* toggleGroupNames = contextMenu->addAction("Group names");
+                toggleGroupNames->setCheckable(true);
+                toggleGroupNames->setChecked(areGroupNamesVisible);
+
+                QAction* selected = contextMenu->exec(mainToolBar->mapToGlobal(pos));
+                if (!selected) return;
+
+                if (selected == addTool) {
+
+                } else if (selected == addGroup) {
+
+                } else if (selected == manageTabs) {
+
+                } else if (selected == toggleGroupNames) {
+                    bool show = toggleGroupNames->isChecked();
+                    for (QLabel* titleLabel : titleLabels) {
+                        titleLabel->setVisible(show);
+                    }
+                }
+            });
 
         return mainToolBar;
     }

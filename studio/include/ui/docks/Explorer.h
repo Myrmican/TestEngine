@@ -1,10 +1,10 @@
 #pragma once
 
-#include <QDockWidget>
 #include <QTreeWidgetItem>
 #include <QObject>
 #include <QEvent>
 #include <project/Project.h>
+#include <ui/docks/EditorDock.h>
 #include <datamodel/DataModel.h>
 
 class MainWindow;
@@ -14,7 +14,7 @@ namespace Engine {
 	Instance* GetEngineInstance(QTreeWidgetItem* item);
 }
 
-class Explorer : public QDockWidget {
+class Explorer : public EditorDock {
     Q_OBJECT
 
 public:

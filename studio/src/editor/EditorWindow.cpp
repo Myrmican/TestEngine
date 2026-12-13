@@ -21,6 +21,7 @@
 #include <ui/Toolbar.h>
 #include <editor/tools/ToolManager.h>
 #include <ui/window/MainWindow.h>
+#include <editor/Scene.h>
 
 namespace Engine {
     EditorWindow::EditorWindow(Project* project, QWidget* editorPage, MainWindow* window) {
@@ -45,11 +46,11 @@ namespace Engine {
                 QMainWindow::AllowTabbedDocks |
                 QMainWindow::GroupedDragging);
 
-        /*window->setStyleSheet(
+        window->setStyleSheet(
             "QMainWindow::separator {"
-            "    background-color: #1e1e1e;"
+            "    background-color: #101218;"
             "}"
-        );*/
+        );
 
         EngineViewport* placeView = new EngineViewport(editorPage, project);
         m_viewport = placeView;
@@ -97,5 +98,10 @@ namespace Engine {
 
         Logger* outputLogger = new Logger(windowDocks.outputDock, project);
         project->logger = outputLogger;
+
+		QComboBox* switcher = window->findChild<QComboBox*>("ProjectSceneSwitcher");
+        Engine::updateSceneSwitcher(switcher);
+
+        switcher->setVisible(true);
     }
 }

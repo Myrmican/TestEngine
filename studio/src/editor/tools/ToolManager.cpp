@@ -15,6 +15,7 @@ static void addSeparator(QHBoxLayout* layout) {
 	QFrame* separator = new QFrame();
 	separator->setFrameShape(QFrame::VLine);
 	separator->setFrameShadow(QFrame::Sunken);
+	separator->setStyleSheet("QFrame { background-color: #2d323f; }");
 	layout->addWidget(separator);
 }
 
@@ -34,21 +35,23 @@ namespace ToolManager {
             auto* scaleTool = new Engine::Tools::Scale(pageWidget);
             auto* rotateTool = new Engine::Tools::Rotate(pageWidget);
 
-            transformTools->addButton(selectTool);
-            transformTools->addButton(moveTool);
-            transformTools->addButton(scaleTool);
-            transformTools->addButton(rotateTool);
+            transformTools->addTool(selectTool);
+            transformTools->addTool(moveTool);
+            transformTools->addTool(scaleTool);
+            transformTools->addTool(rotateTool);
 
-            layout->addWidget(selectTool);
-            layout->addWidget(moveTool);
-            layout->addWidget(scaleTool);
-            layout->addWidget(rotateTool);
+            layout->addWidget(transformTools);
 
 			addSeparator(layout);
+            
+            //When changing to an actual loop, tools without a group will be asigned to a group with no name
+            Engine::StudioToolGroup* miscGroup = new Engine::StudioToolGroup(parent);
 
-            layout->addWidget(new Engine::Tools::Play(pageWidget));
-            layout->addWidget(new Engine::Tools::Wireframe(pageWidget));
-            layout->addWidget(new Engine::Tools::Static(pageWidget));
+            miscGroup->addTool(new Engine::Tools::Play(pageWidget));
+            miscGroup->addTool(new Engine::Tools::Wireframe(pageWidget));
+            miscGroup->addTool(new Engine::Tools::Static(pageWidget));
+
+            layout->addWidget(miscGroup);
 
             layout->addStretch();
 		} else if (tabName == "Test") {

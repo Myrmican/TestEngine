@@ -1,10 +1,10 @@
 #pragma once
 
-#include <QDockWidget>
 #include <QObject>
 #include <QEvent>
 #include <unordered_map>
 #include <string>
+#include <ui/docks/EditorDock.h>
 #include <project/Project.h>
 
 class MainWindow;
@@ -16,7 +16,7 @@ namespace Engine {
     class Property;
 }
 
-class Properties : public QDockWidget {
+class Properties : public EditorDock {
     Q_OBJECT
 
 public:

@@ -1,7 +1,5 @@
 #include <QMenu>
 #include <QMenuBar>
-#include <QStyle>
-#include <QStyleFactory>
 #include <QIcon>
 #include <QGuiApplication>
 #include <QScreen>
@@ -11,8 +9,8 @@ namespace Menu {
         QMenu* menu = new QMenu(parent);
 
         QPalette palette = menu->palette();
-        palette.setColor(QPalette::Window, QColor(28, 28, 28));
-        palette.setColor(QPalette::Base, QColor(30, 30, 30));
+        palette.setColor(QPalette::Window, QColor(27, 30, 38));
+        palette.setColor(QPalette::Base, QColor(27, 30, 38));
         palette.setColor(QPalette::WindowText, QColor(242, 242, 242));
         palette.setColor(QPalette::Text, QColor(242, 242, 242));
         palette.setColor(QPalette::Highlight, QColor(26, 26, 26));
@@ -22,10 +20,26 @@ namespace Menu {
         menu->setPalette(palette);
 
         menu->setStyleSheet(
-            "QMenu { border-radius: 6px; }"
-            "QMenu::item { border: none; background: transparent; }"
-            "QMenu::seperator { background-color: #666666; }"
-            "QMenu::item:selected { border: none; border-radius: 6px; background-color: #1a1a1a; }"
+            "QMenu {"
+            "    background-color: rgb(27, 30, 38);"
+            "    color: rgb(242, 242, 242);"
+            "    border-radius: 6px;"
+            "    border: 1px solid rgb(45, 48, 53);"
+            "}"
+            "QMenu::item {"
+            "    border: none;"
+            "    background: transparent;"
+            "    padding: 6px 20px;"
+            "}"
+            "QMenu::separator {"
+            "    background-color: rgb(45, 48, 53);"
+            "    height: 1px;"
+            "}"
+            "QMenu::item:selected {"
+            "    border: none;"
+            "    border-radius: 6px;"
+            "    background-color: #1a1a1a;"
+            "}"
         );
 
         return menu;

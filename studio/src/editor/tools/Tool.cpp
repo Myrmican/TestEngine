@@ -4,10 +4,13 @@
 #include <QPalette>
 #include <QAbstractItemView>
 #include <QListView>
+#include <QHBoxLayout>
 #include <QPainter>
+#include <QLabel>
 #include <ui/menus/MenuManager.h>
 #include <format>
 #include <variant>
+#include <iostream>
 
 static void applyComboStyle(QComboBox* comboBox, bool darkMode) {
     QPalette palette = comboBox->palette();
@@ -48,16 +51,13 @@ static void ConnectToolContextMenu(const auto& tool) {
 
 	QObject::connect(tool, &QWidget::customContextMenuRequested, tool, [tool](const QPoint& pos) {
 		QMenu* contextMenu = Menu::create(tool);
-		QAction* groupAction = contextMenu->addAction("Group");
+		QMenu* groupMenu = Menu::create(tool, "Group");
         QAction* removeAction = contextMenu->addAction("Remove");
 
         QAction* selectedAction = contextMenu->exec(tool->mapToGlobal(pos));
         if (selectedAction == nullptr) return;
 
-		if (selectedAction == groupAction) {
-			
-		}
-		else if (selectedAction == removeAction) {
+		if (selectedAction == removeAction) {
 			tool->deleteLater();
 		}
 		});
@@ -89,10 +89,12 @@ namespace Engine {
         : QToolButton(parent), name(std::string(name)) {
         setFixedSize(64, 64);
 
-        //this->setIcon(icon);
+        QPixmap pm(18, 18);
+        pm.fill(Qt::transparent);
+        setIcon(QIcon(pm));
         setIconSize(QSize(18, 18));
 
-        setFont(QFont("Inter", 10, 500));
+        setFont(QFont("Inter", 8, 500));
 
         QString fullText = QString::fromUtf8(name.data(), name.size());
         QString elided = fontMetrics().elidedText(fullText, Qt::ElideRight, width() - 8);
@@ -123,7 +125,7 @@ namespace Engine {
         : QComboBox(parent), name(std::string(name)) {
         setFixedSize(84, 28);
         setIconSize(QSize(20, 20));
-        setFont(QFont("Inter", 10, QFont::Medium));
+        setFont(QFont("Inter", 8, QFont::Medium));
 
         auto* listView = new QListView(this);
         listView->setMouseTracking(true);
@@ -153,11 +155,62 @@ namespace Engine {
         ConnectToolContextMenu(this);
     }
 
-    StudioToolGroup::StudioToolGroup(QWidget* parent, std::string_view name) : QButtonGroup(parent) {
-        setObjectName(QString::fromStdString(std::string(name)));
-        
-		QWidget* groupWidget = new QWidget(parent);
+    StudioToolGroup::StudioToolGroup(QWidget* parent, std::string_view name)
+        : QWidget(parent)
+    {
+        QString qName = QString::fromUtf8(name.data(), static_cast<int>(name.size()));
+        setObjectName(qName);
 
-		ConnectGroupContextMenu(groupWidget);
+        m_buttonGroup = new QButtonGroup(this);
+        m_buttonGroup->setExclusive(false);
+
+        auto* mainLayout = new QVBoxLayout(this);
+        mainLayout->setContentsMargins(4, 4, 4, 0);
+        mainLayout->setSpacing(0);
+
+        m_layout = new QHBoxLayout();
+        m_layout->setContentsMargins(0, 0, 0, 0);
+        m_layout->setSpacing(8);
+
+        auto* titleLabel = new QLabel(qName, this);
+        titleLabel->setAlignment(Qt::AlignCenter);
+        titleLabel->setObjectName("StudioToolGroupTitle");
+		titleLabel->setStyleSheet("QLabel { font-size: 8pt; color: rgba(156, 163, 175, 1.0); }");
+
+        mainLayout->addLayout(m_layout);
+        mainLayout->addWidget(titleLabel);
+
+        connect(m_buttonGroup, &QButtonGroup::buttonClicked, this, [this](QAbstractButton* clickedButton) {
+            if (clickedButton->isChecked()) {
+                for (QAbstractButton* btn : m_buttonGroup->buttons()) {
+                    if (btn != clickedButton) {
+                        btn->setChecked(false);
+                    }
+                }
+            }
+            });
+
+        setContextMenuPolicy(Qt::CustomContextMenu);
+        connect(this, &QWidget::customContextMenuRequested, this,
+            [this](const QPoint& pos) {
+                QMenu* contextMenu = Menu::create(this);
+                QAction* addAction = contextMenu->addAction("Add tool");
+                QAction* removeAction = contextMenu->addAction("Remove tool");
+
+                QAction* selected = contextMenu->exec(mapToGlobal(pos));
+                if (!selected) return;
+
+                if (selected == addAction) {
+                    // TODO
+                } else if (selected == removeAction) {
+                    deleteLater();
+                }
+            });
+    }
+
+    void StudioToolGroup::addTool(QAbstractButton* button) {
+        button->setParent(this);
+        m_buttonGroup->addButton(button);
+        m_layout->addWidget(button);
     }
 }
