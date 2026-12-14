@@ -10,4 +10,6 @@ namespace Engine::Tools {
 				});
 		};
 	};
+
+	STUDIO_TOOL(Move);
 }

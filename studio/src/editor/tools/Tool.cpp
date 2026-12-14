@@ -7,6 +7,11 @@
 #include <QHBoxLayout>
 #include <QPainter>
 #include <QLabel>
+#include <QDialog>
+#include <QLineEdit>
+#include <QScrollArea>
+#include <QPointer>
+#include <QCheckBox>
 #include <ui/menus/MenuManager.h>
 #include <format>
 #include <variant>
@@ -105,6 +110,8 @@ namespace Engine {
         setFocusPolicy(Qt::NoFocus);
         setCheckable(true);
 
+        setObjectName(QString::fromStdString(std::string(name)) + "StudioTool");
+
 		const QString tooltipText = QString::fromStdString(std::format(
             "<table width='100%' cellspacing='0' cellpadding='0' style='color: #ffffff;'>"
             "  <tr>"
@@ -159,13 +166,13 @@ namespace Engine {
         : QWidget(parent)
     {
         QString qName = QString::fromUtf8(name.data(), static_cast<int>(name.size()));
-        setObjectName(qName);
+        setObjectName(qName + "ToolGroup");
 
         m_buttonGroup = new QButtonGroup(this);
         m_buttonGroup->setExclusive(false);
 
         auto* mainLayout = new QVBoxLayout(this);
-        mainLayout->setContentsMargins(4, 4, 4, 0);
+        mainLayout->setContentsMargins(4, 0, 4, 0);
         mainLayout->setSpacing(0);
 
         m_layout = new QHBoxLayout();
@@ -195,14 +202,14 @@ namespace Engine {
             [this](const QPoint& pos) {
                 QMenu* contextMenu = Menu::create(this);
                 QAction* addAction = contextMenu->addAction("Add tool");
-                QAction* removeAction = contextMenu->addAction("Remove tool");
+                QAction* deleteGroup = contextMenu->addAction("Delete group");
 
                 QAction* selected = contextMenu->exec(mapToGlobal(pos));
                 if (!selected) return;
 
                 if (selected == addAction) {
-                    // TODO
-                } else if (selected == removeAction) {
+                    //ToolManager::openAddTools(window(), );
+                } else if (selected == deleteGroup) {
                     deleteLater();
                 }
             });
@@ -212,5 +219,150 @@ namespace Engine {
         button->setParent(this);
         m_buttonGroup->addButton(button);
         m_layout->addWidget(button);
+    }
+}
+
+namespace ToolManager {
+    void openAddTools(QWidget* parent, QWidget* pageWidget) {
+        QDialog dialog(parent);
+        dialog.setWindowTitle("Add tool");
+        dialog.setFixedSize(300, 400);
+        dialog.setWindowFlags(Qt::Dialog | Qt::CustomizeWindowHint | Qt::WindowTitleHint | Qt::WindowCloseButtonHint);
+        dialog.setModal(true);
+
+        QVBoxLayout* layout = new QVBoxLayout(&dialog);
+        layout->setContentsMargins(8, 0, 8, 0);
+        layout->setSpacing(4);
+
+        dialog.setLayout(layout);
+
+        QLineEdit* searchBar = new QLineEdit();
+        searchBar->setObjectName("SearchInput");
+        searchBar->setPlaceholderText("Search");
+        searchBar->setFixedWidth(250);
+
+        layout->addWidget(searchBar, 0, Qt::AlignTop | Qt::AlignHCenter);
+
+        QScrollArea* scroll = new QScrollArea();
+        scroll->setWidgetResizable(true);
+        scroll->setFrameShape(QFrame::NoFrame);
+
+        QWidget* listContainer = new QWidget();
+        QVBoxLayout* listLayout = new QVBoxLayout(listContainer);
+        listLayout->setContentsMargins(0, 0, 0, 0);
+        listLayout->setSpacing(2);
+        scroll->setWidget(listContainer);
+        layout->addWidget(scroll);
+
+        QHBoxLayout* pageLayout = pageWidget->findChild<QHBoxLayout*>();
+
+        std::vector<std::pair<QString, QFrame*>> rows;
+
+        for (const auto& tool : ToolManager::getToolRegistry().tools) {
+            QPointer<QWidget> existingTool = pageWidget->findChild<QWidget*>(
+                QString::fromStdString(tool) + "StudioTool");
+
+            QFrame* toolRow = new QFrame();
+            toolRow->setObjectName("ToolFrame");
+
+            QHBoxLayout* rowLayout = new QHBoxLayout(toolRow);
+            rowLayout->setContentsMargins(16, 12, 16, 12);
+            rowLayout->setSpacing(16);
+
+            QCheckBox* checkBox = new QCheckBox();
+            checkBox->setChecked(existingTool != nullptr);
+
+            QLabel* nameLabel = new QLabel(QString::fromStdString(std::string(tool)));
+            nameLabel->setObjectName("RowTitle");
+
+            rowLayout->addWidget(checkBox);
+            rowLayout->addWidget(nameLabel, 1);
+
+            listLayout->addWidget(toolRow);
+            rows.emplace_back(QString::fromStdString(tool), toolRow);
+
+            auto toolPtr = std::make_shared<QPointer<QWidget>>(existingTool);
+
+            QObject::connect(checkBox, &QCheckBox::toggled, toolRow,
+                [tool, pageLayout, toolPtr, pageWidget, existingTool](bool checked) {
+                    if (checked) {
+                        if (*toolPtr) return;
+
+                        ToolPointer newTool = ToolManager::createTool(tool, pageWidget);
+
+                        if (pageLayout) {
+                            int insertIndex = std::max(0, pageLayout->count() - 1);
+
+                            QWidget* leftWidget = nullptr;
+                            if (QLayoutItem* item = pageLayout->itemAt(insertIndex - 1)) {
+                                leftWidget = item->widget();
+                            }
+
+                            qDebug() << leftWidget;
+
+                            if (leftWidget->objectName().endsWith("ToolGroup")) {
+                                QFrame* separator = ToolManager::addSeparator(pageLayout, insertIndex - 1);
+
+                                QObject::connect(newTool, &QObject::destroyed, separator, &QObject::deleteLater);
+                            }
+
+                            pageLayout->insertWidget(insertIndex, newTool, 0, Qt::AlignTop);
+                        }
+
+                        *toolPtr = newTool;
+                    } else {
+                        int toolIndex = pageLayout->indexOf(existingTool);
+
+                        QWidget* leftWidget = nullptr;
+                        if (QLayoutItem* item = pageLayout->itemAt(toolIndex - 1)) {
+                            leftWidget = item->widget();
+                        }
+
+                        QWidget* rightWidget = nullptr;
+                        if (QLayoutItem* item = pageLayout->itemAt(toolIndex + 1)) {
+                            rightWidget = item->widget();
+                        }
+
+                        if (*toolPtr) {
+                            (*toolPtr)->deleteLater();
+                            *toolPtr = nullptr;
+
+                            if (rightWidget) return;
+
+                            if (leftWidget->objectName() == "ToolbarSeparator") {
+                                leftWidget->deleteLater();
+                                leftWidget = nullptr;
+                            }
+                        }
+                    }
+                });
+
+            toolRow->installEventFilter(new ToolManager::RowClickFilter(checkBox, toolRow));
+        }
+
+        listLayout->addStretch();
+
+        QObject::connect(searchBar, &QLineEdit::textChanged, &dialog,
+            [&rows](const QString& text) {
+                for (auto& [name, row] : rows)
+                    row->setVisible(name.contains(text, Qt::CaseInsensitive));
+            });
+
+        dialog.exec();
+    }
+
+    QFrame* addSeparator(QHBoxLayout* layout, int index) {
+        QFrame* separator = new QFrame();
+        separator->setFixedWidth(1);
+        separator->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
+        separator->setStyleSheet("QFrame { background-color: #2d323f; }");
+        separator->setObjectName("ToolbarSeparator");
+        if (index > -1) {
+            layout->insertWidget(index, separator);
+        } else {
+            layout->addWidget(separator);
+        }
+
+        return separator;
     }
 }

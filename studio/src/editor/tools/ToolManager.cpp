@@ -7,28 +7,31 @@
 #include <editor/tools/transform/MoveTool.h>
 #include <editor/tools/transform/ScaleTool.h>
 #include <editor/tools/transform/RotateTool.h>
+#include <QFrame>
 #include <QMenu>
 #include <QHBoxLayout>
 #include <QWidget>
-
-static void addSeparator(QHBoxLayout* layout) {
-	QFrame* separator = new QFrame();
-	separator->setFrameShape(QFrame::VLine);
-	separator->setFrameShadow(QFrame::Sunken);
-	separator->setStyleSheet("QFrame { background-color: #2d323f; }");
-	layout->addWidget(separator);
-}
+#include <QLabel>
+#include <QScrollArea>
+#include <QPointer>
+#include <QCheckBox>
+#include <QLineEdit>
+#include <vector>
+#include <string>
+#include <iostream>
 
 namespace ToolManager {
     QWidget* createTools(QStackedWidget* parent, std::string tabName) {
         QWidget* pageWidget = new QWidget(parent);
+        pageWidget->setObjectName(QString::fromStdString(tabName) + "Widget");
 
         QHBoxLayout* layout = new QHBoxLayout(pageWidget);
-        layout->setContentsMargins(4, 2, 4, 2);
+        layout->setObjectName(QString::fromStdString(tabName) + "Layout");
+        layout->setContentsMargins(8, 0, 8, 0);
         layout->setSpacing(4);
 
         if (tabName == "Home") {
-            Engine::StudioToolGroup* transformTools = new Engine::StudioToolGroup(parent, "Transform");
+            Engine::StudioToolGroup* transformTools = new Engine::StudioToolGroup(pageWidget, "Transform");
 
             auto* selectTool = new Engine::Tools::Select(pageWidget);
             auto* moveTool = new Engine::Tools::Move(pageWidget);
@@ -40,19 +43,15 @@ namespace ToolManager {
             transformTools->addTool(scaleTool);
             transformTools->addTool(rotateTool);
 
-            layout->addWidget(transformTools);
+            layout->addWidget(transformTools, 0, Qt::AlignTop);
 
-			addSeparator(layout);
-            
-            //When changing to an actual loop, tools without a group will be asigned to a group with no name
-            Engine::StudioToolGroup* miscGroup = new Engine::StudioToolGroup(parent);
+            addSeparator(layout);
 
-            miscGroup->addTool(new Engine::Tools::Play(pageWidget));
-            miscGroup->addTool(new Engine::Tools::Wireframe(pageWidget));
-            miscGroup->addTool(new Engine::Tools::Static(pageWidget));
+            layout->addWidget(new Engine::Tools::Play(pageWidget), 0, Qt::AlignTop);
+            layout->addWidget(new Engine::Tools::Wireframe(pageWidget), 0, Qt::AlignTop);
+            layout->addWidget(new Engine::Tools::Static(pageWidget), 0, Qt::AlignTop);
 
-            layout->addWidget(miscGroup);
-
+            layout->setContentsMargins(0, 4, 0, 0);
             layout->addStretch();
 		} else if (tabName == "Test") {
             layout->addWidget(new Engine::Tools::Play(pageWidget));

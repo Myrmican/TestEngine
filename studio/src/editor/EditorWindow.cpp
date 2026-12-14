@@ -9,6 +9,7 @@
 #include <QLabel>
 #include <QTimer>
 #include <QElapsedTimer>
+#include <QComboBox>
 #include <QMenu>
 #include <QStackedWidget>
 #include <QActionGroup>

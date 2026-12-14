@@ -5,6 +5,7 @@
 #include <ui/window/MainWindow.h>
 #include <engine/datamodel/instances/BasePart.h>
 #include <engine/services/selection/Selection.h>
+#include <core/Event.h>
 #include <QToolBar>
 
 namespace Engine::Tools {
@@ -13,9 +14,11 @@ namespace Engine::Tools {
 		Static(QWidget* parent) : StudioButtonTool(parent, "Static", "Toggle if the selected instances are static") {
 			setEnabled(false);
 
-			Project* project = ProjectManager::getProject(parent);
+			Project* project = ProjectManager::getProject(this);
+			if (!project) return;
 
-			Engine::Selection* selectionService = project->getEngine()->getProvider()->getService<Engine::Selection>();
+			auto* selectionService = project->getEngine()->getProvider()->getService<Engine::Selection>();
+			if (!selectionService) return;
 
 			connect(this, &QToolButton::clicked, this, [this, parent, selectionService]() {
 				if (selectionService) {
@@ -30,7 +33,7 @@ namespace Engine::Tools {
 							basePart->setStatic(isChecked());
 						}
 					}
-				}
+				};
 				});
 
 			selectionService->selectionChanged.connect([this, selectionService]() {
@@ -49,7 +52,7 @@ namespace Engine::Tools {
 							setEnabled(false);
 							allStatic = false;
 							continue;
-						} 
+						}
 
 						setEnabled(true);
 
@@ -59,9 +62,11 @@ namespace Engine::Tools {
 						}
 					}
 				}
-
 				setChecked(allStatic);
 				});
+
 		};
-	}; 
+	};
+
+	STUDIO_TOOL(Static);
 }

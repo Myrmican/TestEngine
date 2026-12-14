@@ -3,12 +3,17 @@
 #include <QWidget>
 #include <QToolButton>
 #include <QButtonGroup>
-#include <string>
 #include <QActionGroup>
 #include <QComboBox>
+#include <QCheckBox>
+#include <QEvent>
+#include <string>
+#include <iostream>
+#include <memory>
 
 class QToolBar;
 class QHBoxLayout;
+class QFrame;
 
 namespace Engine {
 	class StudioButtonTool : public QToolButton {
@@ -39,3 +44,68 @@ namespace Engine {
 		QHBoxLayout* m_layout;
 	};
 }
+
+namespace ToolManager {
+	void openAddTools(QWidget* parent, QWidget* pageWidget);
+    QFrame* addSeparator(QHBoxLayout* layout, int index = -1);
+
+    class RowClickFilter : public QObject {
+    public:
+        RowClickFilter(QCheckBox* box, QObject* parent) : QObject(parent), box(box) {}
+    protected:
+        bool eventFilter(QObject* obj, QEvent* event) override {
+            if (event->type() == QEvent::MouseButtonRelease) {
+                box->toggle();
+                return true;
+            }
+            return QObject::eventFilter(obj, event);
+        }
+    private:
+        QCheckBox* box;
+    };
+
+	using ToolPointer = Engine::StudioButtonTool*;
+	using FactoryFunc = std::function<ToolPointer(QWidget*)>;
+
+    inline auto& getToolRegistry() {
+        static struct {
+            std::vector<std::string> tools;
+            std::unordered_map<std::string, FactoryFunc> factories;
+        } registry;
+        return registry;
+    }
+
+    inline std::vector<std::string>& getTools() {
+        return getToolRegistry().tools;
+    }
+
+    inline ToolPointer createTool(const std::string& className, QWidget* parent = nullptr) {
+		auto& factories = getToolRegistry().factories;
+        auto iterator = factories.find(className);
+        if (iterator == factories.end()) return nullptr;
+
+        return iterator->second(parent);
+    }
+
+    struct ToolHelper {
+        ToolHelper(
+            const std::string& className,
+            FactoryFunc factory
+        ) {
+            auto& reg = getToolRegistry();
+            reg.tools.push_back(className);
+
+            if (factory) {
+                reg.factories[className] = factory;
+            }
+        }
+    };
+}
+
+#define STUDIO_TOOL(className) \
+	inline const ::ToolManager::ToolHelper tool_##className( \
+		#className, \
+		[](QWidget* parent) -> ::ToolManager::ToolPointer { \
+			return new className(parent); \
+		} \
+	)

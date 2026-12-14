@@ -10,7 +10,6 @@
 #include <datamodel/ClassDescriptor.h>
 
 namespace Engine {
-
     using FactoryFunc = std::function<InstancePtr()>;
 
     template <typename T>

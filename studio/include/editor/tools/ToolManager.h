@@ -2,8 +2,10 @@
 
 #include <vector>
 #include <string>
-#include <editor/tools/PlayTool.h>
 #include <QStackedWidget>
+#include <QEvent>
+#include <QCheckBox>
+#include <editor/tools/Tool.h>
 
 namespace ToolManager {
     QWidget* createTools(QStackedWidget* parent, std::string tabName);

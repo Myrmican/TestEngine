@@ -7,9 +7,10 @@ QScrollArea, QDialog {
     background-color: #1e222b;
 }
 
-QDialog QLineEdit {
+QDialog QLineEdit,
+QDialog QLineEdit:focus {
     background-color: #14161c;
-    border-color: #2d323f;
+    border: 1px solid #2d323f;
 }
 
 QToolBar {

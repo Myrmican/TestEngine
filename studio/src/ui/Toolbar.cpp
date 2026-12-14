@@ -14,7 +14,7 @@ namespace Toolbar {
     QToolBar* create(QWidget* parent) {
         QToolBar* mainToolBar = new QToolBar("Main Toolbar", parent);
         mainToolBar->setMinimumHeight(50);
-        mainToolBar->setContentsMargins(8, 8, 8, 0);
+        mainToolBar->setContentsMargins(0, 0, 0, 0);
         mainToolBar->setMovable(false);
         mainToolBar->setIconSize(QSize(18, 18));
         mainToolBar->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
@@ -23,8 +23,9 @@ namespace Toolbar {
         mainToolBar->setStyleSheet(
             "QToolBar {"
             "   border: none;"
-            "   border-bottom: 1px solid #252525;"
 			"   background-color: #1e222b;"
+            "   padding: 0px;"
+            "   spacing: 0px;"
             "}"
             "QToolBar::separator {"
             "    background-color: #2d323f;"
@@ -51,15 +52,11 @@ namespace Toolbar {
             "}"
         );
 
-        if(auto* mainWindow = qobject_cast<QMainWindow*>(parent->window())) {
-            mainWindow->addToolBar(Qt::TopToolBarArea, mainToolBar);
-        }
-
         mainToolBar->setContextMenuPolicy(Qt::CustomContextMenu);
         QObject::connect(mainToolBar, &QWidget::customContextMenuRequested, mainToolBar,
             [mainToolBar](const QPoint& pos) {
                 QMenu* contextMenu = Menu::create(mainToolBar);
-                QAction* addTool = contextMenu->addAction("Add tool");
+                QAction* manageTools = contextMenu->addAction("Manage tools");
                 QAction* addGroup = contextMenu->addAction("Add group");
 
                 contextMenu->addSeparator();
@@ -69,17 +66,20 @@ namespace Toolbar {
                 contextMenu->addSeparator();
 
                 auto titleLabels = mainToolBar->findChildren<QLabel*>("StudioToolGroupTitle");
-                bool areGroupNamesVisible = !titleLabels.isEmpty() && titleLabels.first()->isVisible();
+                bool groupNamesVisible = !titleLabels.isEmpty() && titleLabels.first()->isVisible();
 
                 QAction* toggleGroupNames = contextMenu->addAction("Group names");
                 toggleGroupNames->setCheckable(true);
-                toggleGroupNames->setChecked(areGroupNamesVisible);
+                toggleGroupNames->setChecked(groupNamesVisible);
 
                 QAction* selected = contextMenu->exec(mainToolBar->mapToGlobal(pos));
                 if (!selected) return;
 
-                if (selected == addTool) {
+                if (selected == manageTools) {
+                    QStackedWidget* stack = mainToolBar->findChild<QStackedWidget*>();
+                    QWidget* currentPage = stack ? stack->currentWidget() : nullptr;
 
+					ToolManager::openAddTools(mainToolBar, currentPage);
                 } else if (selected == addGroup) {
 
                 } else if (selected == manageTabs) {

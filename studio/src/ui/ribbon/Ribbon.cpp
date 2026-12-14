@@ -19,6 +19,7 @@
 #include <QListView>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QToolBar>
 #include <QFormLayout>
 #include <algorithm>
 #include <vector>
@@ -163,7 +164,8 @@ namespace Engine {
             "QTabBar::tab:hover {"
             "   background-color: #252525;"
             "   color: #cccccc;"
-            "   border-radius: 5px;"
+            "   border-top-left-radius: 5px;"
+            "   border-top-right-radius: 5px;"
             "}"
             "QTabBar::tab:selected {"
             "   background-color: #1e222b;"
@@ -176,6 +178,7 @@ namespace Engine {
         );
 
         QStackedWidget* ribbonStack = new QStackedWidget(this);
+        ribbonStack->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
         QWidget* statsWidget = setupStats(this);
         QWidget* quickActions = setupQuickActions(this);
@@ -201,7 +204,6 @@ namespace Engine {
         setLayout(mainLayout);
 
         toolbar = Toolbar::create(parent);
-
         toolbar->addWidget(ribbonStack);
 
         auto* mainWindow = qobject_cast<MainWindow*>(parent->window());
@@ -215,8 +217,8 @@ namespace Engine {
         QObject::connect(ribbonTabs, &QTabBar::currentChanged,
             ribbonStack, &QStackedWidget::setCurrentIndex);
 
-        QObject::connect(ribbonTabs, &QTabBar::tabBarDoubleClicked, [ribbonStack](int index) {
-            ribbonStack->setVisible(!ribbonStack->isVisible());
+        QObject::connect(ribbonTabs, &QTabBar::tabBarDoubleClicked, [this](int index) {
+            toolbar->setVisible(!toolbar->isVisible());
             });
     }
 }

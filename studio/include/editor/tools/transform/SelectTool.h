@@ -12,4 +12,6 @@ namespace Engine::Tools {
 				});
 		};
 	};
+
+	STUDIO_TOOL(Select);
 }
