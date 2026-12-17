@@ -6,9 +6,11 @@
 #include <QToolBar>
 #include <QActionGroup>
 #include <QVBoxLayout>
+#include <QDialog>
 #include <QToolButton>
 #include <QLabel>
 #include <QWidget>
+#include <QScrollArea>
 
 namespace Toolbar {
     QToolBar* create(QWidget* parent) {
@@ -56,17 +58,23 @@ namespace Toolbar {
         QObject::connect(mainToolBar, &QWidget::customContextMenuRequested, mainToolBar,
             [mainToolBar](const QPoint& pos) {
                 QMenu* contextMenu = Menu::create(mainToolBar);
-                QAction* manageTools = contextMenu->addAction("Manage tools");
                 QAction* addGroup = contextMenu->addAction("Add group");
 
                 contextMenu->addSeparator();
 
+                QAction* manageTools = contextMenu->addAction("Manage tools");
                 QAction* manageTabs = contextMenu->addAction("Manage tabs");
 
                 contextMenu->addSeparator();
 
+                bool toolbarCollapsed = !mainToolBar->isVisible();
+
+                QAction* collapseToolbar = contextMenu->addAction("Collapse toolbar");
+                collapseToolbar->setCheckable(true);
+                collapseToolbar->setChecked(toolbarCollapsed);
+
                 auto titleLabels = mainToolBar->findChildren<QLabel*>("StudioToolGroupTitle");
-                bool groupNamesVisible = !titleLabels.isEmpty() && titleLabels.first()->isVisible();
+                bool groupNamesVisible = !titleLabels.isEmpty() && !titleLabels.first()->isHidden();
 
                 QAction* toggleGroupNames = contextMenu->addAction("Group names");
                 toggleGroupNames->setCheckable(true);
@@ -79,11 +87,15 @@ namespace Toolbar {
                     QStackedWidget* stack = mainToolBar->findChild<QStackedWidget*>();
                     QWidget* currentPage = stack ? stack->currentWidget() : nullptr;
 
-					ToolManager::openAddTools(mainToolBar, currentPage);
+					ToolManager::openManageTools(mainToolBar, currentPage);
                 } else if (selected == addGroup) {
 
                 } else if (selected == manageTabs) {
-
+                    QTabBar* ribbonTabs = mainToolBar->window()->findChild<QTabBar*>("RibbonTabs");
+                    openManageTabs(mainToolBar->window(), ribbonTabs);
+                } else if (selected == collapseToolbar) {
+                    bool shouldCollapse = collapseToolbar->isChecked();
+                    mainToolBar->setVisible(!shouldCollapse);
                 } else if (selected == toggleGroupNames) {
                     bool show = toggleGroupNames->isChecked();
                     for (QLabel* titleLabel : titleLabels) {
@@ -93,5 +105,58 @@ namespace Toolbar {
             });
 
         return mainToolBar;
+    }
+
+    void openManageTabs(QWidget* parent, QTabBar* ribbonTabs) {
+        QDialog dialog(parent);
+        dialog.setWindowTitle("Manage tabs");
+        dialog.setFixedSize(300, 400);
+        dialog.setWindowFlags(Qt::Dialog | Qt::CustomizeWindowHint | Qt::WindowTitleHint | Qt::WindowCloseButtonHint);
+        dialog.setModal(true);
+
+        QVBoxLayout* layout = new QVBoxLayout(&dialog);
+        layout->setContentsMargins(8, 0, 8, 0);
+        layout->setSpacing(4);
+
+        dialog.setLayout(layout);
+
+        QScrollArea* scroll = new QScrollArea();
+        scroll->setWidgetResizable(true);
+        scroll->setFrameShape(QFrame::NoFrame);
+
+        QWidget* listContainer = new QWidget();
+        QVBoxLayout* listLayout = new QVBoxLayout(listContainer);
+        listLayout->setContentsMargins(0, 0, 0, 0);
+        listLayout->setSpacing(2);
+        scroll->setWidget(listContainer);
+        layout->addWidget(scroll);
+
+        for (int i = 0; i < ribbonTabs->count(); ++i) {
+            QFrame* tabRow = new QFrame();
+            tabRow->setObjectName("ToolFrame");
+
+            QHBoxLayout* rowLayout = new QHBoxLayout(tabRow);
+            rowLayout->setContentsMargins(16, 12, 16, 12);
+            rowLayout->setSpacing(16);
+
+            QCheckBox* checkBox = new QCheckBox();
+            checkBox->setChecked(ribbonTabs->isTabVisible(i));
+
+            QLabel* nameLabel = new QLabel(ribbonTabs->tabText(i));
+            nameLabel->setObjectName("RowTitle");
+
+            rowLayout->addWidget(checkBox);
+            rowLayout->addWidget(nameLabel, 1);
+
+            listLayout->addWidget(tabRow);
+
+            QObject::connect(checkBox, &QCheckBox::toggled, tabRow, [ribbonTabs, i]() {
+                ribbonTabs->setTabVisible(i, !ribbonTabs->isTabVisible(i));
+                });
+        }
+
+        listLayout->addStretch();
+
+        dialog.exec();
     }
 }

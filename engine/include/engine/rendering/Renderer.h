@@ -18,6 +18,7 @@ namespace Engine
         bool init(SDL_Window* window);
         void shutdown();
         void renderFrame(const Camera& camera);
+        void releaseWindow();
 
         void setWireframeMode(bool useWireframe);
 

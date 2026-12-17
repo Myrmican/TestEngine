@@ -5,6 +5,7 @@
 #include <util/Globals.h>
 #include <string>
 #include <variant>
+#include <iostream>
 #include <any>
 
 namespace Engine {
@@ -57,9 +58,15 @@ namespace Engine {
 
         void setValue(Instance* instance, const std::any& value) const override {
             if (!m_setter) return;
+            auto* typedInst = static_cast<ClassType*>(instance);
 
-            auto typedInst = static_cast<ClassType*>(instance);
-            (typedInst->*m_setter)(std::any_cast<ValueType>(value));
+            if constexpr (std::is_pointer_v<ValueType> &&
+                std::is_base_of_v<Instance, std::remove_pointer_t<ValueType>>) {
+                Instance* raw = std::any_cast<Instance*>(value);
+               (typedInst->*m_setter)(dynamic_cast<ValueType>(raw));
+            } else {
+                (typedInst->*m_setter)(std::any_cast<ValueType>(value));
+            }
         }
     };
 }

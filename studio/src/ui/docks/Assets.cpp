@@ -34,9 +34,6 @@ namespace {
 Assets::Assets(MainWindow* window, Project* project)
     : EditorDock("Assets", window) {
 
-    setWindowFlags(Qt::SubWindow);
-    setObjectName("AssetsDock");
-
     auto* containerWidget = new QWidget(this);
     auto* layout = new QVBoxLayout(containerWidget);
     layout->setContentsMargins(4, 4, 4, 4);

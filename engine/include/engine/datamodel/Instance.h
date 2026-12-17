@@ -39,6 +39,11 @@ namespace Engine {
 		Event<std::string, std::any> changing;
 		Event<std::string> changed;
 
+		Event<Instance*> childAdded;
+		Event<Instance*> descendantAdded;
+
+		void signalDescendantAdded(Instance* descendant, Instance* parent, Instance* oldParent);
+
 		virtual void destroy();
 		void removeAllChildren();
 
@@ -62,12 +67,14 @@ namespace Engine {
 		bool isAncestorOf(const Instance* descendant) const;
 		bool isDescendantOf(const Instance* ancestor);
 
+		bool contains(const Instance* child) const;
+
 		InstancePtr clone();
 
 		const std::map<std::string, bool>& getAttributes() { return attributes; }
 
 		void setAttribute(const std::string& name, bool value);
-		bool getAttribute(const std::string& name);
+		bool getAttribute(const std::string& name) const;
 
 		std::string_view getClassName() const { return className.get(); }
 

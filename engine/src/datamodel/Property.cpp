@@ -13,12 +13,12 @@ namespace Engine {
 
     Engine::Globals::Variant Property::getFormatted(const Instance* instance) const {
         Engine::Globals::Variant rawValue = this->getValue(instance);
-
+         
         return std::visit<Engine::Globals::Variant>(overloaded{
             [](std::monostate) { return std::string(""); },
             [](std::string& s) { return s; },
             [](std::string_view sv) { return std::string(sv); },
-            [](Engine::Instance* ptr) { return ptr ? std::string(ptr->getName()) : ""; },
+            [](Engine::Instance* ptr) { return ptr; },
             [](const Engine::Color3& color3) {
                 return std::format("{}, {}, {}", color3.m_red * 255, color3.m_green * 255, color3.m_blue * 255);
             },

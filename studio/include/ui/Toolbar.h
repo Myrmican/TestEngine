@@ -2,6 +2,7 @@
 
 class QWidget;
 class QToolBar;
+class QTabBar;
 
 namespace Engine {
 	class Ribbon;
@@ -9,4 +10,5 @@ namespace Engine {
 
 namespace Toolbar {
 	QToolBar* create(QWidget* parent);
+	void openManageTabs(QWidget* parent, QTabBar* ribbonTabs);
 }

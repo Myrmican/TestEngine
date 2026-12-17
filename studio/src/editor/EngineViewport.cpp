@@ -1,12 +1,11 @@
 #include "editor/EngineViewport.h"
-
 #include <engine/rendering/Renderer.h>
 #include <project/Project.h>
 #include <services/world/World.h>
-
 #include <QShowEvent>
 #include <QResizeEvent>
 #include <QTimer>
+#include <iostream>
 
 EngineViewport::EngineViewport(QWidget* parent, Project* project)
     : QWidget(parent), m_project(project)
@@ -24,11 +23,12 @@ EngineViewport::EngineViewport(QWidget* parent, Project* project)
         m_world = project->getEngine()->getProvider()->getService<Engine::World>();
 }
 
-EngineViewport::~EngineViewport()
-{
+EngineViewport::~EngineViewport() {
     if (m_timer) m_timer->stop();
 
-    m_renderer.reset();
+    if (m_renderer) {
+        m_renderer = nullptr;
+    }
 
     if (m_window) {
         SDL_DestroyWindow(m_window);
@@ -36,8 +36,7 @@ EngineViewport::~EngineViewport()
     }
 }
 
-void EngineViewport::showEvent(QShowEvent* event)
-{
+void EngineViewport::showEvent(QShowEvent* event) {
     QWidget::showEvent(event);
 
     if (m_window) return;
@@ -48,16 +47,16 @@ void EngineViewport::showEvent(QShowEvent* event)
         m_timer->start(16); // roughly 60 fps
 }
 
-void EngineViewport::resizeEvent(QResizeEvent* event)
-{
+void EngineViewport::resizeEvent(QResizeEvent* event) {
     QWidget::resizeEvent(event);
 
     if (m_window)
         SDL_SetWindowSize(m_window, event->size().width(), event->size().height());
 }
 
-bool EngineViewport::initGpu()
-{
+bool EngineViewport::initGpu() {
+    if (!m_project || !m_project->getEngine()) return false;
+
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         SDL_Log("SDL_Init failed: %s", SDL_GetError());
         return false;
@@ -82,19 +81,22 @@ bool EngineViewport::initGpu()
         return false;
     }
 
-    m_renderer = std::make_unique<Engine::Renderer>();
-    if (!m_renderer->init(m_window)) {
-        m_renderer.reset();
+    m_renderer = m_project->getEngine()->getRenderer();
+    if (!m_renderer || !m_renderer->init(m_window)) {
+        m_renderer = nullptr;
+        SDL_DestroyWindow(m_window);
+        m_window = nullptr;
         return false;
     }
 
     return true;
 }
 
-void EngineViewport::renderFrame()
-{
-    if (!m_renderer) return;
+void EngineViewport::renderFrame() {
+    if (!m_renderer || !m_world) return;
 
-    Engine::Camera* camera = m_world ? m_world->getCurrentCamera() : nullptr;
+    Engine::Camera* camera = m_world->getCurrentCamera();
+    if (!camera) return;
+
     m_renderer->renderFrame(*camera);
 }

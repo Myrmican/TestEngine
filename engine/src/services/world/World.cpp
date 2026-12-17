@@ -6,9 +6,6 @@ namespace Engine {
 	REGISTER_INSTANCE(World, Model);
 	World::World() : Model("World") {
 		internalLocked = true;
-
-		/*auto worldCamera = std::make_unique<Camera>();
-		worldCamera->setParent(this);*/
 	}
 
 	void World::properties(ClassDescriptor* desc) {

@@ -26,9 +26,9 @@
 
 std::vector<std::string> ribbonTabNames = { "Home", "Model", "Avatar", "Test", "Plugins", "Script", "UI" };
 
-static void ConnectContextMenu(QWidget* ribbonBar, QTabBar* ribbonTabs, MainWindow* window, QWidget* statsWidget) {
+static void ConnectContextMenu(QWidget* ribbonBar, QTabBar* ribbonTabs, MainWindow* window, QWidget* statsWidget, QToolBar* toolbar) {
     QObject::connect(ribbonBar, &QWidget::customContextMenuRequested,
-        [ribbonBar, ribbonTabs, statsWidget, window](const QPoint& pos) {
+        [ribbonBar, ribbonTabs, statsWidget, window, toolbar](const QPoint& pos) {
             QPoint tabBarPos = ribbonBar->mapFrom(ribbonBar, pos);
 
             QMenu* contextMenu = Menu::create(window);
@@ -45,38 +45,40 @@ static void ConnectContextMenu(QWidget* ribbonBar, QTabBar* ribbonTabs, MainWind
                 QAction* selectedAction = tabMenu->exec(ribbonBar->mapToGlobal(pos));
 
             } else {
-                QMenu* ribbonTabMenu = Menu::create(contextMenu, "Ribbon tabs");
-
-                contextMenu->addMenu(ribbonTabMenu);
-
-                QAction* manageRibbonTabs = ribbonTabMenu->addAction("Manage");
-				QMenu* ribbonTabsList = Menu::create(ribbonTabMenu, "Toggle");
-                ribbonTabMenu->addMenu(ribbonTabsList);
-
                 QMenu* ribbonStats = Engine::RibbonStats::createStatsToggleMenu(contextMenu, statsWidget);
                 contextMenu->addMenu(ribbonStats);
 
-                QList<QAction*> tabActions = ribbonTabs->findChildren<QAction*>();
+                contextMenu->addSeparator();
 
-                for (const auto& tabName : ribbonTabNames) {
-                    QAction* ribbonTabAction = ribbonTabsList->addAction(QString::fromStdString(tabName));
-                    ribbonTabAction->setCheckable(true);
+                QAction* manageTabs = contextMenu->addAction("Manage tabs");
 
-                    for (int i = 0; i < ribbonTabs->count(); ++i) {
-                        if (ribbonTabs->tabText(i) != QString::fromStdString(tabName)) continue;
+                contextMenu->addSeparator();
 
-                        ribbonTabAction->setChecked(ribbonTabs->isTabVisible(i));
-                        QObject::connect(ribbonTabAction, &QAction::triggered, [ribbonTabs, i]() {
-                            ribbonTabs->setTabVisible(i, !ribbonTabs->isTabVisible(i));
-                        });
-                        break;
-                    }
-                }
+                bool toolbarCollapsed = !toolbar->isVisible();
+
+                QAction* collapseToolbar = contextMenu->addAction("Collapse toolbar");
+                collapseToolbar->setCheckable(true);
+                collapseToolbar->setChecked(toolbarCollapsed);
+
+                auto titleLabels = toolbar->findChildren<QLabel*>("StudioToolGroupTitle");
+                bool groupNamesVisible = !titleLabels.isEmpty() && !titleLabels.first()->isHidden();
+
+                QAction* toggleGroupNames = contextMenu->addAction("Group names");
+                toggleGroupNames->setCheckable(true);
+                toggleGroupNames->setChecked(groupNamesVisible);
 
                 QAction* selectedAction = contextMenu->exec(ribbonBar->mapToGlobal(pos));
 
-                if (selectedAction == manageRibbonTabs) {
-                    qDebug() << "Manage ribbon tabs action triggered";
+                if (selectedAction == manageTabs) {
+                    Toolbar::openManageTabs(window, ribbonTabs);
+                } else if (selectedAction == collapseToolbar) {
+                    bool shouldCollapse = collapseToolbar->isChecked();
+                    toolbar->setVisible(!shouldCollapse);
+                } else if (selectedAction == toggleGroupNames) {
+                    bool show = toggleGroupNames->isChecked();
+                    for (QLabel* titleLabel : titleLabels) {
+                        titleLabel->setVisible(show);
+                    }
                 }
             }
         }
@@ -212,7 +214,7 @@ namespace Engine {
         mainWindow->addToolBarBreak(Qt::TopToolBarArea);
         mainWindow->addToolBar(Qt::TopToolBarArea, toolbar);
 
-        ConnectContextMenu(this, ribbonTabs, mainWindow, statsWidget);
+        ConnectContextMenu(this, ribbonTabs, mainWindow, statsWidget, toolbar);
 
         QObject::connect(ribbonTabs, &QTabBar::currentChanged,
             ribbonStack, &QStackedWidget::setCurrentIndex);

@@ -2,6 +2,7 @@
 #include <datamodel/Service.h>
 #include <services/logging/Logging.h>
 #include <format>
+#include <memory>
 
 namespace Engine {
 	EngineInstance::EngineInstance() {
@@ -15,6 +16,8 @@ namespace Engine {
 
     void EngineInstance::init() {
         if (m_isInitialized) return;
+
+        m_renderer = std::make_unique<Renderer>();
 
         m_isInitialized = true;
 

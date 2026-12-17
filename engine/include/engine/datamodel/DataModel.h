@@ -14,6 +14,8 @@ namespace Engine {
 		DataModel(EngineInstance* engine);
 		~DataModel() override = default;
 
+		Engine::EngineInstance* getEngine() { return m_engine; };
+
 	private:
 		Engine::EngineInstance* m_engine;
 	};

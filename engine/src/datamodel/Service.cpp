@@ -1,6 +1,7 @@
 #include <datamodel/Service.h>
 #include <datamodel/Instance.h>
 #include <Engine.h>
+#include <algorithm>
 
 namespace Engine {
 	ServiceProvider::ServiceProvider(EngineInstance* engine) {

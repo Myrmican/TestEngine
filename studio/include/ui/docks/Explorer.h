@@ -25,8 +25,9 @@ public:
 
     QTreeWidgetItem* AddItem(QTreeWidgetItem* parentItem, Engine::Instance* instance);
 
-    void AssembleRoot();
-
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
+
+private:
+    void InstanceAdded();
 };

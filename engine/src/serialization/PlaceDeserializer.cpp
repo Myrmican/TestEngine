@@ -2,14 +2,15 @@
 #include <datamodel/Service.h>
 #include <datamodel/Instance.h>
 #include <datamodel/DataModel.h>
+#include <core/Reflection.h>
 #include <Engine.h>
 #include <pugixml.hpp>
 #include <fstream>
 #include <iostream>
+#include <algorithm>
 #include <filesystem>
 #include <stdexcept>
 #include <nlohmann/json.hpp>
-#include <core/Reflection.h>
 #include <string>
 
 using json = nlohmann::json;
@@ -25,7 +26,62 @@ json load_import_map(const std::filesystem::path& path) {
 
 json rbx_import_map = load_import_map("studio/assets/configs/rbx_import_map.json");
 
-static bool processChildren(pugi::xml_node rootNode, Engine::InstancePtr parent) {
+struct WaitingProperty {
+	std::string targetId;
+	Engine::Property* property = nullptr;
+	Engine::InstancePtr instance;
+};
+
+struct RefQueue {
+	std::vector<WaitingProperty> waitingProperties;
+	std::vector<std::pair<std::string, Engine::InstancePtr>> idMap;
+};
+
+static bool releaseRefQueue(RefQueue& queue) {
+	std::unordered_map<std::string, Engine::Instance*> ids;
+	for (auto& [id, inst] : queue.idMap) ids[id] = inst.get();
+
+	for (auto& waiting : queue.waitingProperties) {
+		if (!waiting.property) continue;
+
+		auto it = ids.find(waiting.targetId);
+		if (it == ids.end()) continue;
+
+		waiting.property->setValue(waiting.instance.get(), it->second);
+	}
+	return true;
+}
+
+static bool processProperties(pugi::xml_node instanceNode, Engine::InstancePtr instance, RefQueue& refQueue) {
+	for (pugi::xml_node node : instanceNode.children()) {
+		if (node.type() != pugi::node_element) {
+			continue;
+		}
+
+		std::string propertyName = node.attribute("name").as_string();
+
+		Engine::ClassDescriptor* instanceDescriptor = Engine::GetClassDescriptor(std::string(instance->getClassName()));
+		if (!instanceDescriptor) continue;
+
+		Engine::Property* property = instanceDescriptor->getProperty(propertyName);
+		if (!property) continue;
+
+		std::string propertyType = node.name();
+		std::string propertyValue = node.text().as_string();
+
+		if (propertyName == "Name") {
+			property->setValue(instance.get(), std::string_view(propertyValue));
+		}
+
+		if (propertyType == "Ref") {
+			refQueue.waitingProperties.emplace_back(propertyValue, property, instance);
+		}
+	}
+
+	return true;
+}
+
+static bool processChildren(pugi::xml_node rootNode, Engine::InstancePtr parent, RefQueue& refQueue) {
 	for (pugi::xml_node node : rootNode.children()) {
 		if (node.type() != pugi::node_element) {
 			continue;
@@ -38,19 +94,29 @@ static bool processChildren(pugi::xml_node rootNode, Engine::InstancePtr parent)
 				}
 
 				if (parent->getClassName() == "DataModel") {
-					processChildren(sceneNode, parent);
+					processChildren(sceneNode, parent, refQueue);
 					continue;
 				}
 			}
 		}
 
 		pugi::xml_attribute className = node.attribute("class");
+		std::string itemId = node.attribute("id").as_string();
+
 		if (className) {
 			Engine::InstancePtr newInstance = Engine::CreateInstance(className.value());
 			if (newInstance) {
+				pugi::xml_node propertiesNode = node.child("Properties");
+				processProperties(propertiesNode, newInstance, refQueue);
 				newInstance->setLockedParent(parent.get());
 
-				processChildren(node, newInstance);
+				processChildren(node, newInstance, refQueue);
+				refQueue.idMap.emplace_back(itemId.empty() ? "0" : itemId, newInstance);
+
+				auto* dataModel = dynamic_cast<Engine::DataModel*>(parent.get());
+				if (!dataModel) continue;
+
+				dataModel->getEngine()->getProvider()->create(newInstance.get());
 			}
 		}
 
@@ -99,7 +165,7 @@ static bool processRbxlx(pugi::xml_node rootNode, Engine::InstancePtr parent, pu
 
 				newInstance->setLockedParent(parent.get());
 
-				processChildren(node, newInstance);
+				//processChildren(node, newInstance);
 			}
 		}
 	}
@@ -125,7 +191,11 @@ namespace Engine {
 			}
 		}
 
-		return processChildren(root, engine->getDataModel()->shared_from_this());
+		RefQueue refQueue;
+		bool processed = processChildren(root, engine->getDataModel()->shared_from_this(), refQueue);
+		releaseRefQueue(refQueue);
+		
+		return processed;
 	}
 
 	bool PlaceDeserializer::loadFromRoblox(std::string_view placeData, std::string_view templateData, Engine::DataModel* dataModel) {
@@ -182,7 +252,7 @@ namespace Engine {
 					const std::string_view nodeId = sceneNode.attribute("id").value();
 					if (nodeId == sceneId) continue;
 
-					processChildren(sceneNode, dataModel);
+					//processChildren(sceneNode, dataModel);
 					continue;
 				}
 			}

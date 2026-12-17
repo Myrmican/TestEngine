@@ -1,118 +1,124 @@
 <game>
 	<Scenes>
-	    <Scene id="0">
-		    <Item class="World">
-			    <Properties>
-				    <string name="Name">World</string>
+		<Scene id="0">
+			<Item class="World" id="1">
+				<Properties>
+					<string name="Name">World</string>
+					<Ref name="CurrentCamera">2</Ref>
+				</Properties>
 
-			    </Properties>
+				<Item class="Camera" id="2">
+					<Properties>
+						<string name="Name">Camera</string>
 
-			    <Item class="Camera">
-				    <Properties>
-					    <string name="Name">Camera</string>
+					</Properties>
+				</Item>
+				<Item class="Part">
+					<Properties>
+						<string name="Name">Baseplate</string>
 
-				    </Properties>
-			    </Item>
-			    <Item class="Part">
-				    <Properties>
-					    <string name="Name">Baseplate</string>
+					</Properties>
+				</Item>
+				<Item class="SpawnPoint">
+					<Properties>
+						<string name="Name">SpawnPoint</string>
 
-				    </Properties>
-			    </Item>
-			    <Item class="SpawnPoint">
-				    <Properties>
-					    <string name="Name">SpawnPoint</string>
-
-				    </Properties>
-			    </Item>
-		    </Item>
-	    </Scene>
+					</Properties>
+				</Item>
+			</Item>
+		</Scene>
 	</Scenes>
-    <Item class="Players">
-        <Properties>
-            <string name="Name">Players</string>
+	<Item class="Players">
+		<Properties>
+			<string name="Name">Players</string>
 
-        </Properties>
-        <Item class="PlayerTemplate">
-            <Properties>
-                <string name="Name">Players</string>
+		</Properties>
+	</Item>
+	<Item class="Client">
+		<Properties>
+			<string name="Name">Client</string>
 
-            </Properties>
-            <Item class="Interface">
-                <Properties>
-                    <string name="Name">Interface</string>
+		</Properties>
 
-                </Properties>
-            </Item>
-            <Item class="Backpack">
-                <Properties>
-                    <string name="Name">Backpack</string>
+		<Item class="AssetsFolder">
+			<Properties>
+				<string name="Name">Assets</string>
 
-                </Properties>
-            </Item>
-        </Item>
-    </Item>
-    <Item class="Client">
-        <Properties>
-            <string name="Name">Client</string>
+			</Properties>
+		</Item>
+		<Item class="SourceFolder">
+			<Properties>
+				<string name="Name">Source</string>
 
-        </Properties>
+			</Properties>
+		</Item>
+	</Item>
+	<Item class="Shared">
+		<Properties>
+			<string name="Name">Shared</string>
 
-        <Item class="AssetsFolder">
-            <Properties>
-                <string name="Name">Assets</string>
-                
-            </Properties>
-        </Item>
-        <Item class="SourceFolder">
-            <Properties>
-                <string name="Name">Source</string>
-                
-            </Properties>
-        </Item>
-    </Item>
-    <Item class="Shared">
-        <Properties>
-            <string name="Name">Shared</string>
+		</Properties>
 
-        </Properties>
+		<Item class="AssetsFolder">
+			<Properties>
+				<string name="Name">Assets</string>
 
-        <Item class="AssetsFolder">
-            <Properties>
-                <string name="Name">Assets</string>
-                
-            </Properties>
-        </Item>
-        <Item class="SourceFolder">
-            <Properties>
-                <string name="Name">Source</string>
-                
-            </Properties>
-        </Item>
-    </Item>
-    <Item class="Server">
-        <Properties>
-            <string name="Name">Server</string>
+			</Properties>
+		</Item>
+		<Item class="SourceFolder">
+			<Properties>
+				<string name="Name">Source</string>
 
-        </Properties>
+			</Properties>
+		</Item>
+	</Item>
+	<Item class="Server">
+		<Properties>
+			<string name="Name">Server</string>
 
-        <Item class="AssetsFolder">
-            <Properties>
-                <string name="Name">Assets</string>
-                
-            </Properties>
-        </Item>
-        <Item class="SourceFolder">
-            <Properties>
-                <string name="Name">Source</string>
-                
-            </Properties>
-        </Item>
-    </Item>
-    <Item class="Audio">
-        <Properties>
-            <string name="Name">Audio</string>
+		</Properties>
 
-        </Properties>
-    </Item>
+		<Item class="AssetsFolder">
+			<Properties>
+				<string name="Name">Assets</string>
+
+			</Properties>
+		</Item>
+		<Item class="SourceFolder">
+			<Properties>
+				<string name="Name">Source</string>
+
+			</Properties>
+		</Item>
+	</Item>
+	<Item class="Defaults">
+		<Properties>
+			<string name="Name">Defaults</string>
+
+		</Properties>
+		<Item class="PlayerDefaults">
+			<Properties>
+				<string name="Name">Players</string>
+
+			</Properties>
+			<Item class="Interface">
+				<Properties>
+					<string name="Name">Interface</string>
+
+				</Properties>
+			</Item>
+			<Item class="Backpack">
+				<Properties>
+					<string name="Name">Backpack</string>
+
+				</Properties>
+			</Item>
+		</Item>
+	</Item>
+	<Item class="Audio">
+		<Properties>
+			<string name="Name">Audio</string>
+
+		</Properties>
+	</Item>
 </game>

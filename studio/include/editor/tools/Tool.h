@@ -6,9 +6,9 @@
 #include <QActionGroup>
 #include <QComboBox>
 #include <QCheckBox>
+#include <QPointer>
 #include <QEvent>
 #include <string>
-#include <iostream>
 #include <memory>
 
 class QToolBar;
@@ -16,11 +16,13 @@ class QHBoxLayout;
 class QFrame;
 
 namespace Engine {
+    class StudioToolGroup;
 	class StudioButtonTool : public QToolButton {
 		Q_OBJECT
 
 	public:
 		std::string name;
+        QPointer<StudioToolGroup> group = nullptr;
 
 		explicit StudioButtonTool(QWidget* parent = nullptr, std::string_view name = "Tool", std::string_view description = "Tool", const QString shortcut = "");
 	};
@@ -38,7 +40,7 @@ namespace Engine {
 	public:
 		explicit StudioToolGroup(QWidget* parent = nullptr, std::string_view name = "");
 
-		void addTool(QAbstractButton* button);
+		void addTool(StudioButtonTool* button);
 	private:
 		QButtonGroup* m_buttonGroup;
 		QHBoxLayout* m_layout;
@@ -46,7 +48,7 @@ namespace Engine {
 }
 
 namespace ToolManager {
-	void openAddTools(QWidget* parent, QWidget* pageWidget);
+	void openManageTools(QWidget* parent, QWidget* pageWidget);
     QFrame* addSeparator(QHBoxLayout* layout, int index = -1);
 
     class RowClickFilter : public QObject {

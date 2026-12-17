@@ -4,6 +4,7 @@
 #include <tchar.h>
 #include <memory>
 #include <dwmapi.h>
+#include <iostream>
 #include <client/ClientRunner.h>
 
 #define WINDOW_WIDTH 800
@@ -20,6 +21,34 @@ LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
 #ifndef DWMWA_USE_IMMERSIVE_DARK_MODE
 #define DWMWA_USE_IMMERSIVE_DARK_MODE 20
 #endif
+
+WINDOWPLACEMENT g_wpPrev = { sizeof(g_wpPrev) };
+
+static void ToggleFullscreen(HWND hwnd)
+{
+    DWORD dwStyle = GetWindowLong(hwnd, GWL_STYLE);
+    if (dwStyle & WS_OVERLAPPEDWINDOW) {
+        MONITORINFO mi = { sizeof(mi) };
+        if (GetWindowPlacement(hwnd, &g_wpPrev) &&
+            GetMonitorInfo(MonitorFromWindow(hwnd,
+                MONITOR_DEFAULTTOPRIMARY), &mi)) {
+            SetWindowLong(hwnd, GWL_STYLE,
+                dwStyle & ~WS_OVERLAPPEDWINDOW);
+            SetWindowPos(hwnd, HWND_TOP,
+                mi.rcMonitor.left, mi.rcMonitor.top,
+                mi.rcMonitor.right - mi.rcMonitor.left,
+                mi.rcMonitor.bottom - mi.rcMonitor.top,
+                SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
+        }
+    } else {
+        SetWindowLong(hwnd, GWL_STYLE,
+            dwStyle | WS_OVERLAPPEDWINDOW);
+        SetWindowPlacement(hwnd, &g_wpPrev);
+        SetWindowPos(hwnd, NULL, 0, 0, 0, 0,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER |
+            SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
+    }
+}
 
 int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LPSTR lpCmdLine, _In_ int nCmdShow) {
     HBRUSH hBrush = CreateSolidBrush(RGB(30, 30, 30));
@@ -44,6 +73,20 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
     }
 
     hInst = hInstance;
+
+    if (GetConsoleWindow() != nullptr) {
+        return 1;
+    }
+
+    if (!AllocConsole()) {
+        return 1;
+    }
+
+    FILE* fpOut = nullptr;
+    freopen_s(&fpOut, "CONOUT$", "w", stdout);
+
+    std::ios::sync_with_stdio();
+    std::cout.clear();
 
     //Create client window
     HWND hWnd = CreateWindowEx(
@@ -112,7 +155,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
         break;
     case WM_KEYDOWN:
         if (wParam == VK_F11) { //Toggle fullscreen using F11
-            
+            ToggleFullscreen(hWnd);
         }
 
         break;

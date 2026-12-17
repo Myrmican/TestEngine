@@ -4,6 +4,10 @@
 #include <memory>
 #include <engine/Engine.h>
 
+namespace Engine {
+	class Camera;
+}
+
 namespace Client {
 	class ClientRunner {
 	public:
@@ -17,6 +21,8 @@ namespace Client {
 
 	private:
 		std::unique_ptr<Engine::EngineInstance> m_engine;
-		std::chrono::time_point<std::chrono::high_resolution_clock> lastTime = std::chrono::high_resolution_clock::now();
+		std::chrono::time_point<std::chrono::high_resolution_clock> lastTime;
+
+		Engine::Camera* m_camera = nullptr;
 	};
 }

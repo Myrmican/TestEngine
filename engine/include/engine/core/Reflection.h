@@ -6,6 +6,7 @@
 #include <functional>
 #include <memory>
 #include <type_traits>
+#include <datamodel/Service.h>
 #include <datamodel/Instance.h>
 #include <datamodel/ClassDescriptor.h>
 

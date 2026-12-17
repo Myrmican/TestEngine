@@ -63,7 +63,28 @@ static void ConnectToolContextMenu(const auto& tool) {
         if (selectedAction == nullptr) return;
 
 		if (selectedAction == removeAction) {
-			tool->deleteLater();
+            Engine::StudioToolGroup* toolGroup = nullptr;
+            if (auto* buttonTool = qobject_cast<Engine::StudioButtonTool*>(tool)) {
+                toolGroup = buttonTool->group;
+                buttonTool->setParent(nullptr);
+            }
+
+            tool->deleteLater();
+
+            if (toolGroup) {
+                QList<Engine::StudioButtonTool*> tools = toolGroup->findChildren<Engine::StudioButtonTool*>();
+                if (tools.isEmpty()) {
+                    toolGroup->deleteLater();
+                    toolGroup = nullptr;
+                }
+            }
+
+            /*if (rightWidget) return;
+
+            if (leftWidget && leftWidget->objectName() == "ToolbarSeparator") {
+                leftWidget->deleteLater();
+                leftWidget = nullptr;
+            }*/
 		}
 		});
 }
@@ -215,17 +236,19 @@ namespace Engine {
             });
     }
 
-    void StudioToolGroup::addTool(QAbstractButton* button) {
+    void StudioToolGroup::addTool(StudioButtonTool* button) {
         button->setParent(this);
         m_buttonGroup->addButton(button);
         m_layout->addWidget(button);
+
+        button->group = this;
     }
 }
 
 namespace ToolManager {
-    void openAddTools(QWidget* parent, QWidget* pageWidget) {
+    void openManageTools(QWidget* parent, QWidget* pageWidget) {
         QDialog dialog(parent);
-        dialog.setWindowTitle("Add tool");
+        dialog.setWindowTitle("Manage tools");
         dialog.setFixedSize(300, 400);
         dialog.setWindowFlags(Qt::Dialog | Qt::CustomizeWindowHint | Qt::WindowTitleHint | Qt::WindowCloseButtonHint);
         dialog.setModal(true);
@@ -291,27 +314,29 @@ namespace ToolManager {
                         ToolPointer newTool = ToolManager::createTool(tool, pageWidget);
 
                         if (pageLayout) {
-                            int insertIndex = std::max(0, pageLayout->count() - 1);
+                            int insertIndex = std::max(0, pageLayout->count());
 
                             QWidget* leftWidget = nullptr;
-                            if (QLayoutItem* item = pageLayout->itemAt(insertIndex - 1)) {
+                            if (QLayoutItem* item = pageLayout->itemAt(insertIndex - 2)) {
                                 leftWidget = item->widget();
                             }
 
-                            qDebug() << leftWidget;
-
-                            if (leftWidget->objectName().endsWith("ToolGroup")) {
+                            if (leftWidget && leftWidget->objectName().endsWith("ToolGroup")) {
                                 QFrame* separator = ToolManager::addSeparator(pageLayout, insertIndex - 1);
 
-                                QObject::connect(newTool, &QObject::destroyed, separator, &QObject::deleteLater);
-                            }
+                                pageLayout->insertWidget(insertIndex, newTool, 0, Qt::AlignTop);
 
-                            pageLayout->insertWidget(insertIndex, newTool, 0, Qt::AlignTop);
+                                QObject::connect(newTool, &QObject::destroyed, separator, &QObject::deleteLater);
+                            } else {
+                                pageLayout->insertWidget(insertIndex - 1, newTool, 0, Qt::AlignTop);
+                            }
                         }
 
                         *toolPtr = newTool;
                     } else {
-                        int toolIndex = pageLayout->indexOf(existingTool);
+                        if (!*toolPtr) return;
+
+                        int toolIndex = pageLayout->indexOf(toolPtr->data());
 
                         QWidget* leftWidget = nullptr;
                         if (QLayoutItem* item = pageLayout->itemAt(toolIndex - 1)) {
@@ -323,16 +348,28 @@ namespace ToolManager {
                             rightWidget = item->widget();
                         }
 
-                        if (*toolPtr) {
-                            (*toolPtr)->deleteLater();
-                            *toolPtr = nullptr;
+                        Engine::StudioToolGroup* toolGroup = nullptr;
+                        if (auto* buttonTool = qobject_cast<Engine::StudioButtonTool*>(toolPtr->data())) {
+                            toolGroup = buttonTool->group;
+                            buttonTool->setParent(nullptr);
+                        }
 
-                            if (rightWidget) return;
+                        (*toolPtr)->deleteLater();
+                        *toolPtr = nullptr;
 
-                            if (leftWidget->objectName() == "ToolbarSeparator") {
-                                leftWidget->deleteLater();
-                                leftWidget = nullptr;
+                        if (toolGroup) {
+                            QList<Engine::StudioButtonTool*> tools = toolGroup->findChildren<Engine::StudioButtonTool*>();
+                            if (tools.isEmpty()) {
+                                toolGroup->deleteLater();
+                                toolGroup = nullptr;
                             }
+                        }
+
+                        if (rightWidget) return;
+
+                        if (leftWidget && leftWidget->objectName() == "ToolbarSeparator") {
+                            leftWidget->deleteLater();
+                            leftWidget = nullptr;
                         }
                     }
                 });

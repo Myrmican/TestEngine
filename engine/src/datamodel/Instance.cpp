@@ -60,6 +60,16 @@ namespace Engine {
 		return std::string(getName());
 	}
 
+	bool Instance::contains(const Instance* child) const {
+		while (child != NULL)
+		{
+			if (child == this)
+				return true;
+			child = child->getParent();
+		}
+		return false;
+	}
+
 	bool Instance::setParentInternal(Instance* newParent, bool ignoreLock) {
 		if (parent == newParent) return true;
 
@@ -74,22 +84,25 @@ namespace Engine {
 			message = std::format("Attempted to set a descendant of {} as its parent.", getName());
 		}
 		if (!message.empty()) throw std::runtime_error(message);
-
-		// Keeps us alive while we're detached from the old parent.
-		// Throws std::bad_weak_ptr if this wasn't created with make_shared.
+		
+		Instance* oldParent = parent;
 		InstancePtr self = shared_from_this();
 
-		// Detach from the old parent (nothing to do for a fresh instance)
-		if (parent) {
+		//Detach from the old parent (nothing to do for a fresh instance)
+		if (oldParent) {
 			auto& siblings = parent->children;
 			siblings.erase(std::remove(siblings.begin(), siblings.end(), self), siblings.end());
 		}
 
-		// Attach to the new parent (nullptr just leaves us detached)
 		parent = newParent;
+
 		if (newParent) {
 			newParent->children.push_back(self);
-			newParent->onChildAdded(this);
+			newParent->childAdded.call(this);
+
+			if (!newParent->contains(oldParent)) {
+				signalDescendantAdded(this, newParent, oldParent);
+			}
 		}
 
 		changed.call("Parent");
@@ -153,11 +166,19 @@ namespace Engine {
 		return parent->isDescendantOf(ancestor);
 	}
 
+	void Instance::signalDescendantAdded(Instance* descendant, Instance* beginParent, Instance* oldParent) {
+		Instance* parent = beginParent;
+		while (parent && (parent != oldParent) && !parent->isAncestorOf(oldParent)) {
+			parent->descendantAdded.call(descendant);
+			parent = parent->getParent();
+		}
+	}
+
 	void Instance::setAttribute(const std::string& name, bool value) {
 		attributes[name] = value;
 	}
 
-	bool Instance::getAttribute(const std::string& name) {
+	bool Instance::getAttribute(const std::string& name) const {
 		auto item = attributes.find(name);
 		if (item == attributes.end()) return false;
 

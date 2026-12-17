@@ -33,6 +33,17 @@ namespace Engine {
 			m_propertyMap[prop->m_name] = prop;
 		}
 
+		Property* getProperty(const std::string& name) {
+			auto it = m_propertyMap.find(name);
+			if (it != m_propertyMap.end())
+				return it->second;
+
+			if (auto* super = getSuperClass())
+				return super->getProperty(name);
+
+			return nullptr;
+		}
+
 		ClassDescriptor* getSuperClass() const {
 			if (!m_superClass && !m_superClassName.empty())
 				m_superClass = GetClassDescriptor(m_superClassName);

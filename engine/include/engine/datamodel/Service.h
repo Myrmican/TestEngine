@@ -13,10 +13,8 @@ namespace Engine {
 	
 	class ServiceProvider {
 	public:
-		std::vector<std::pair<std::string, Instance*>> m_services;
-
 		ServiceProvider(EngineInstance* engine);
-		
+
 		void create(Instance* service);
 
 		Instance* getService(std::string_view name);
@@ -32,7 +30,6 @@ namespace Engine {
 		}
 	private:
 		EngineInstance* m_engine;
+		std::vector<std::pair<std::string, Instance*>> m_services;
 	};
-
-	
 }

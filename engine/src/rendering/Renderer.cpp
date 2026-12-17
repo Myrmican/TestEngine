@@ -2,16 +2,14 @@
 #include <rendering/util/Shader.h>
 #include <datamodel/instances/Camera.h>
 
-namespace Engine
-{
+namespace Engine {
     Renderer::~Renderer() { shutdown(); }
 
     void Renderer::setWireframeMode(bool useWireframe) {
         wireframeMode = useWireframe;
     }
 
-    bool Renderer::init(SDL_Window* window)
-    {
+    bool Renderer::init(SDL_Window* window) {
         m_window = window;
 
         Shader::initializeAssetLoader();
@@ -68,8 +66,7 @@ namespace Engine
         return true;
     }
 
-    void Renderer::shutdown()
-    {
+    void Renderer::shutdown() {
         if (m_device) {
             SDL_ReleaseGPUGraphicsPipeline(m_device, fillPipeline);
             SDL_ReleaseGPUGraphicsPipeline(m_device, linePipeline);
@@ -85,8 +82,7 @@ namespace Engine
         linePipeline = nullptr;
     }
     
-    void Renderer::renderFrame(const Engine::Camera& camera)
-    {
+    void Renderer::renderFrame(const Engine::Camera& camera) {
         if (!m_device || !m_window) return;
 
         SDL_GPUCommandBuffer* commandBuffer = SDL_AcquireGPUCommandBuffer(m_device);
@@ -109,5 +105,13 @@ namespace Engine
         }
 
         SDL_SubmitGPUCommandBuffer(commandBuffer);
+    }
+
+    void Renderer::releaseWindow() {
+        if (!m_device || !m_window) return;
+
+        SDL_WaitForGPUIdle(m_device);
+        SDL_ReleaseWindowFromGPUDevice(m_device, m_window);
+        m_window = nullptr;
     }
 }

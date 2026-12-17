@@ -24,7 +24,7 @@ public:
 
     QPaintEngine* paintEngine() const override { return nullptr; }
 
-	Engine::Renderer* getRenderer() const { return m_renderer.get(); }
+    Engine::Renderer* getRenderer() const { return m_renderer; }
 
 protected:
     void showEvent(QShowEvent* event) override;
@@ -38,5 +38,5 @@ private:
     Engine::World* m_world = nullptr;
     SDL_Window* m_window = nullptr;
     QTimer* m_timer = nullptr;
-    std::unique_ptr<Engine::Renderer> m_renderer;
+    Engine::Renderer* m_renderer = nullptr;
 };

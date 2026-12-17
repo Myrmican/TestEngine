@@ -194,6 +194,13 @@ static QWidget* displayPropertyValue(QTreeWidgetItem* propertyItem, const Engine
             edit->setObjectName("PropertyValueEdit");
 
             return edit;
+        } else if constexpr (std::is_same_v<T, Engine::Instance*>) {
+            auto* edit = new QLineEdit();
+            edit->setText(QString::fromStdString(std::string(value->getName())));
+            edit->setReadOnly(true);
+            edit->setObjectName("PropertyValueEdit");
+
+            return edit;
         } else if constexpr (std::is_same_v<T, bool>) {
             auto* check = new QCheckBox();
             check->setChecked(value);
@@ -254,7 +261,8 @@ void Properties::AddProperty(Engine::Instance* instance, const Engine::Property*
 
     Engine::Globals::Variant propertyValue = property->getFormatted(instance);
 
-    bool readOnly = property->readOnly || instance->internalLocked && property->m_name == "Parent";
+    bool readOnly = property->readOnly
+        || (instance->internalLocked && property->m_name == "Parent");
 
     setWindowTitle("Properties - " + instance->getClassName());
 	QWidget* propertyWidget = displayPropertyValue(propertyItem, propertyValue, readOnly);

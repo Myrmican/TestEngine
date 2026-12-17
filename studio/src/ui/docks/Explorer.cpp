@@ -7,6 +7,7 @@
 #include <QTabWidget>
 #include <QMouseEvent>
 #include <QHeaderView>
+#include <QMainWindow>
 #include <string>
 #include <algorithm>
 #include <vector>
@@ -266,6 +267,7 @@ namespace Engine {
     }
 
     QTreeWidgetItem* GetEngineInstance(QTreeWidget* treeWidget, Instance* instance) {
+
         if (!treeWidget || !instance) return nullptr;
 
         QTreeWidgetItemIterator it(treeWidget);
@@ -305,6 +307,7 @@ Explorer::Explorer(MainWindow* window, Project* project)
     );
 
     auto* explorerTree = new QTreeWidget(containerWidget);
+    explorerTree->setObjectName("EditorExplorerTreeWidget");
     explorerTree->setHeaderHidden(true);
     explorerTree->setSelectionMode(QAbstractItemView::ExtendedSelection);
     explorerTree->setUniformRowHeights(true);
@@ -364,11 +367,14 @@ Explorer::Explorer(MainWindow* window, Project* project)
 
     ConnectSearch(searchBar, explorerTree);
     ConnectContextMenu(explorerTree, window, project, this);
-    AssembleRoot();
+    InstanceAdded();
     SelectionChanged(this);
 }
 
 QTreeWidgetItem* Explorer::AddItem(QTreeWidgetItem* parentItem, Instance* instance) {
+    if (QTreeWidgetItem* existing = GetEngineInstance(treeWidget, instance))
+        return existing;
+
     auto* desc = Engine::GetClassDescriptor(std::string(instance->getClassName()));
     if (desc && !desc->isEditorVisible) return nullptr;
 
@@ -401,29 +407,21 @@ QTreeWidgetItem* Explorer::AddItem(QTreeWidgetItem* parentItem, Instance* instan
     return item;
 }
 
-void Explorer::AssembleRoot() {
+void Explorer::InstanceAdded() {
+    Engine::DataModel* dataModel = m_project->getEngine()->getDataModel().get();
 
-    for (auto& service : m_project->getEngine()->getDataModel()->getChildren()) {
-        AddItem(nullptr, service.get());
-
-        const auto& children = service->getChildren();
-        if (children.empty() || !children.front()) continue;
-
-        for (const auto& child : children) {
-            if (child) {
-				AddItem(GetEngineInstance(treeWidget, service.get()), child.get());
-
-				const auto& childChildren = child->getChildren();
-                if (childChildren.empty() || !childChildren.front()) continue;
-
-                for (const auto& child2 : childChildren) {
-                    if (child2) {
-                        AddItem(GetEngineInstance(treeWidget, child.get()), child2.get());
-                    }
-                }
-            }
-        }
+    for (const auto& instance : dataModel->getDescendants()) {
+        Instance* parent = instance->getParent();
+        QTreeWidgetItem* treeParent = GetEngineInstance(treeWidget, parent);
+        AddItem(treeParent, instance);
     }
+
+    dataModel->descendantAdded.connect([this](Instance* descendant) {
+        Instance* parent = descendant->getParent();
+        QTreeWidgetItem* treeParent = GetEngineInstance(treeWidget, parent);
+
+        AddItem(treeParent, descendant);
+        });
 }
 
 bool Explorer::eventFilter(QObject* watched, QEvent* event) {
